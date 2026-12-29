@@ -9,7 +9,8 @@ from .db import connect
 
 
 VAGUE_ITEMS = {"something", "someting", "it", "thing", "things", "stuff", "equipment", "item", "issue", "problem",
-               "i", "this", "that", "everything", "anything", "one", "unknown", "none", "n/a", "yes", "no"}
+               "i", "this", "that", "everything", "anything", "one", "unknown", "none", "n/a", "yes", "no",
+               "photo", "picture", "image", "broken item", "item in photo", "item in my photo", "broken item in my photo"}
 VAGUE_DAMAGE = {"", "it", "is", "yes", "no", "ok", "okay", "unknown", "none", "n/a", "issue", "problem", "an issue", "a problem"}
 QUESTION_START = re.compile(r"^(what|why|how|who|where|when|which|can|could|do|does|did|is it|are you)\b(?! not\b)", re.I)
 

@@ -172,6 +172,7 @@ class ReportTest(base.DataTest):
         from unibot.tickets import clean_item, clean_report, damage_in
         self.assertEqual(clean_item("the door of A-124"), "door")
         self.assertEqual(clean_report("the one in building D", "loose", ["the one in building D"])[0], "item")
+        self.assertEqual(clean_report("the photo", "", ["I want to report the broken item in my photo"])[0], "item")
         self.assertEqual(damage_in("whiteboard", "the whiteboard in D-210 fell off the wall"), "fell off the wall")
 
     def test_two_letter_items(self):

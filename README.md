@@ -77,16 +77,19 @@ scripts/app.sh                 # terminal 2: the web page, at http://127.0.0.1:8
 All students are invented. More logins are in [`data/DEMO_LOGINS.md`](data/DEMO_LOGINS.md).
 
 ## How well does it work?
-All conversations below ran on the local model and were written for testing, not by real students.
+All conversations below were written for testing, not by real students.
 
 | Test | Result |
 | --- | --- |
-| 67 scenarios, 10 simulated students one after another | 67 of 67, median answer 5.5 s, slowest 22.2 s |
-| 83 conversations, most of which once failed | 83 of 83 |
-| 60 new conversations, written after the fixes before them | 39 of 60 fully right |
+| Local model: 67 scenarios, 10 simulated students one after another | 67 of 67, median answer 5.5 s, slowest 22.2 s |
+| Local model: 83 conversations, most of which once failed | 83 of 83 |
+| Local model: 60 new conversations, written after the fixes before them | 39 of 60 fully right |
+| GLM in the cloud: the same 83 conversations | 83 of 83 |
+| GLM in the cloud: 30 new questions | 25 of 30 right |
 
-The first two were used while fixing, so they only show that nothing broke. The third is the honest number for questions that UniBot has not seen:
-about two out of three. Its main findings were fixed afterwards, but I have not measured again with new conversations.
+The 67 scenarios and the 83 conversations were used while fixing, so they only show that nothing broke. The new ones are the honest
+numbers. The two models cannot be compared by them, because the new GLM questions were mostly single questions, which are easier than whole
+conversations. For the local model, the main findings were fixed afterwards, but I have not measured again with new conversations.
 `docs/DECISIONS.md` has all results and the known gaps.
 
 ## Folders
