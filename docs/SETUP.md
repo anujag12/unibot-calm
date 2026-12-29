@@ -13,12 +13,13 @@ UniBot needs a language model. There are two ways to get one.
 | Choose it if | You have an Apple Silicon Mac, or a computer with a strong graphics card | Your computer cannot run a language model |
 | Keys | Rasa licence | Rasa licence and OpenRouter key |
 | Disk space | About 7 GB | About 3 GB |
-| Speed in my tests | Half of the answers within 5.5 s, all within 23 s | Free model: 10 of 22 answers took longer than 30 s |
+| Speed in my tests | Half of the answers within 5.5 s, all within 23 s | Free model: 0.7 to 3.4 s, but only 10 messages tested |
 | Text and voice | Yes | Yes |
 | Photo of something broken | Yes | No, UniBot asks you to describe it instead |
 | Where the chat text goes | It stays on your computer | To OpenRouter, an outside company |
 
-I recommend the local way if your computer can do it. The steps below say where the two ways differ.
+The free cloud model allows about 50 requests a day, and one question needs 1 or 2 of them. The large test runs were done only with the
+local way, so I recommend it if your computer can do it. The steps below say where the two ways differ.
 
 ## What do you need?
 
@@ -49,8 +50,7 @@ Use your own key. Rasa's terms do not allow sharing it.
 1. Create an account on [openrouter.ai](https://openrouter.ai) and create an API key there.
 2. Choose a model whose name ends in `:free` if you do not want to pay. I tested `nvidia/nemotron-3.5-lightning:free`.
 
-Free models have a daily limit, see [OpenRouter's limits](https://openrouter.ai/docs/api/reference/limits). A paid model may be faster,
-but I have not tested one.
+Free models have a daily limit, see [OpenRouter's limits](https://openrouter.ai/docs/api/reference/limits). I have not tested a paid model.
 
 ## Installation
 
@@ -157,7 +157,7 @@ the network NH-Campus and show a source.
 | Rasa complains about the licence | Check `RASA_LICENSE` in `.env`: the whole key, on one line, no spaces |
 | Rasa says there is no trained model | Do step 6 |
 | The page opens, but answers say the assistant is not available | Check that terminal 1 is still running. Rasa needs some time to start |
-| Only questions about rules fail | Local: check that Ollama is running and that `ollama list` shows `unibot-qwen`. Cloud: the free model may be too slow or your daily limit is reached |
+| Only questions about rules fail | Local: check that Ollama is running and that `ollama list` shows `unibot-qwen`. Cloud: your daily limit may be reached, or the free model is busy |
 | `address already in use` | Another program uses port 5005, 8000 or 8501. Stop it, or an older UniBot that is still running |
 | Dates look wrong | The demo's "today" is always Monday 11 January 2027 |
 

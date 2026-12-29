@@ -5,7 +5,7 @@
 | Rasa Pro 3.22 with CALM | Current Rasa approach; this release no longer defaults to a retired model |
 | Ollama for the local model (`qwen3.5:4b-mlx`, as `unibot-qwen`) | Already installed, OpenAI-style API; `scripts/Modelfile.local` raises the context window to 8192 (the default 4096 is too small for the flow prompt) |
 | Thinking switched off for the local model | With thinking on, one call took 10 s and requests timed out; off, 0.4 s |
-| OpenRouter free model `nvidia/nemotron-3.5-lightning:free` | Only one of five free models answered when tested; free tier is slow (6-28 s per turn) |
+| OpenRouter free model `nvidia/nemotron-3.5-lightning:free` | Only one of five free models answered when tested; with reasoning it took 6 to 28 s per turn, without it 1 to 3 s |
 | Own search prompt (`assistant/prompts/search.jinja2`) | The small local model otherwise explained why it had no answer and cited unrelated pages |
 | OpenRouter for the hosted model | One key, many models |
 | all-MiniLM-L6-v2 for search embeddings | Small, runs locally, same for both setups |
@@ -34,7 +34,8 @@ were written by real students.
 | **70 new conversations, first review** | **31 fully right** | The repeated scenarios had become too easy |
 | **62 new conversations, second review, after fixing the first** | **45 fully right** (36 of 45 ordinary, 9 of 17 hard) | Side questions could disturb an open repair report |
 | **60 new conversations, third review, after fixing the second** | **39 fully right** (32 of 45 ordinary, 7 of 15 hard) | No ticket without a yes, but report answers such as "does not turn on" were taken for questions |
-| The free cloud model, 7 repair reports | 2 of 7, 10 of 22 turns over the 30 s limit | Use the local model for a demo |
+| The free cloud model, 7 repair reports, with reasoning | 2 of 7, 10 of 22 turns over the 30 s limit | Far too slow |
+| The same model without reasoning, 29 December 2026 | 10 messages, all answered in 0.7 to 3.4 s, 2 of 2 repair reports filed | Fast enough for a demo, but a very small test |
 
 The main findings of the third review were fixed too, but no fourth set of new conversations has been run since. So the honest
 number for new, unseen conversations is about two out of three, not the 67 of 67 of the repeated scenarios.

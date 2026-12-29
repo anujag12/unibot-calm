@@ -11,6 +11,7 @@ model_groups:
         model: ${OPENROUTER_MODEL}
         api_key: ${OPENROUTER_API_KEY}
         temperature: 0.0
+        reasoning_effort: none   # with reasoning, the free model took 4 to 18 s per call instead of 1 to 2 s
         timeout: 30
   - id: search_embeddings          # keep identical in both files
     models:
