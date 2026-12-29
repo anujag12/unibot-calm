@@ -55,8 +55,6 @@ from a university course exercise; the code and data here are written separately
 4. Choose **Runtime > Run all** and wait until step 6 says "UniBot is ready".
 5. In step 7, click **Open UniBot** and log in, for example with `S1001` and `harbour-8887`. More logins stand next to the button.
 
-The notebook also shows and explains the most important code.
-
 ### On your own computer
 Follow [`docs/SETUP.md`](docs/SETUP.md). It lists the requirements, the keys and each step, and it helps with common problems.
 After the setup, start Ollama, then start UniBot with two terminals (the guide also explains the cloud way without Ollama):

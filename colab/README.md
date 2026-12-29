@@ -10,6 +10,6 @@ The notebook installs and starts UniBot on Colab's GPU. You need your own free R
 4. Choose **Runtime > Run all** and wait until step 6 says "UniBot is ready".
 5. In step 7, click **Open UniBot** and log in, for example with `S1001` and `harbour-8887`. More logins stand next to the button.
 
-If the key is missing, step 1 tells you how to add it. Step 8 shows and explains the most important code.
+If the key is missing, step 1 tells you how to add it.
 
 The setup on your own computer is in [`docs/SETUP.md`](../docs/SETUP.md).
