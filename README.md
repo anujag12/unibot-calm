@@ -2,9 +2,13 @@
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/anujag12/unibot-calm/blob/main/colab/UniBot_Colab.ipynb)
 
-UniBot is a campus assistant for students, built with Rasa CALM and a language model that runs on your own computer.
+UniBot is a campus assistant for students, built with Rasa CALM and a language model that runs on your own computer or in the cloud.
 A student logs in and asks by text or voice. UniBot answers from the university's records and policy pages, and it files repair
 tickets for broken equipment.
+
+**[Try the live demo](https://unibot.greenmoss-102344c2.belgiumcentral.azurecontainerapps.io)** with student ID `S1001` and
+password `harbour-8887`. It sleeps when nobody uses it, so the first start may need a few minutes. The demo uses GLM-4.7-Flash
+in the cloud and does not analyse photos.
 
 The university is invented (**Nordhafen University**), and all names, records and documents are synthetic. The idea started
 from a university course exercise; the code and data here are written separately.
