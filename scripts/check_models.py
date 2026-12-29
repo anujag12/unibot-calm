@@ -15,10 +15,11 @@ for line in env.read_text().splitlines() if env.exists() else []:
     if sep and not key.strip().startswith("#") and value.strip():
         os.environ.setdefault(key.strip(), value.strip().strip("\"'"))
 
+os.environ.setdefault("UNIBOT_CONVERSATION_DB", str(ROOT / "data" / "conversation.db"))  # named in the files, not used here
 from rasa.shared.utils.llm import llm_factory, resolve_model_client_config  # noqa: E402
 from rasa.shared.utils.yaml import read_yaml_file  # noqa: E402
 
-NEEDS = {"local": ("LOCAL_MODEL", "LOCAL_API_BASE"), "hosted": ("OPENROUTER_MODEL", "OPENROUTER_API_KEY")}
+NEEDS = {"local": ("LOCAL_MODEL", "LOCAL_API_BASE"), "hosted": ("CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN")}
 
 for mode, needed in NEEDS.items():
     missing = [name for name in needed if not os.getenv(name)]

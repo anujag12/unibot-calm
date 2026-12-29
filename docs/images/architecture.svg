@@ -61,10 +61,10 @@
   <text class="s" x="740" y="671">text and photos</text>
 
   <rect class="opt" x="1000" y="570" width="160" height="120" rx="12"/>
-  <text class="h" x="1018" y="602">OpenRouter</text>
+  <text class="h" x="1018" y="602">Cloudflare</text>
   <text class="s" x="1018" y="623">optional, cloud</text>
-  <text class="s" x="1018" y="650">text only, instead</text>
-  <text class="s" x="1018" y="671">of Ollama</text>
+  <text class="s" x="1018" y="650">GLM-4.7-Flash</text>
+  <text class="s" x="1018" y="671">text only</text>
 
   <path class="l two" d="M212 295H288"/>
   <path class="l two" d="M612 230H718"/>

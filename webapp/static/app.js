@@ -452,6 +452,8 @@ $("login-form").addEventListener("submit", async (event) => {
   } finally { $("login-button").disabled = false; $("login-button").textContent = "Log in"; }
 });
 
+api("/api/public").then((site) => { $("privacy-login").hidden = $("privacy-chat").hidden = !site.privacy; }).catch(() => {});
+
 $("logout").addEventListener("click", async () => {
   try { await api("/api/logout", { method: "POST" }); } catch (error) { /* already gone */ }
   sessionStorage.removeItem(STORE);

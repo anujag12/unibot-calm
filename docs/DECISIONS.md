@@ -5,9 +5,9 @@
 | Rasa Pro 3.22 with CALM | Current Rasa approach; this release no longer defaults to a retired model |
 | Ollama for the local model (`qwen3.5:4b-mlx`, as `unibot-qwen`) | Already installed, OpenAI-style API; `scripts/Modelfile.local` raises the context window to 8192 (the default 4096 is too small for the flow prompt) |
 | Thinking switched off for the local model | With thinking on, one call took 10 s and requests timed out; off, 0.4 s |
-| OpenRouter free model `nvidia/nemotron-3.5-lightning:free` | Only one of five free models answered when tested; with reasoning it took 6 to 28 s per turn, without it 1 to 3 s |
+| GLM-4.7-Flash at Cloudflare Workers AI for the cloud way (`@cf/zai-org/glm-4.7-flash`) | Free up to a daily limit, and Cloudflare says it does not train on the messages. The free model I used before allowed its provider to use the messages to improve its models |
+| Thinking switched off for GLM (`enable_thinking: false`) | With thinking on, one short question took about 4 s and 400 tokens, and `reasoning_effort: none` did not stop it |
 | Own search prompt (`assistant/prompts/search.jinja2`) | The small local model otherwise explained why it had no answer and cited unrelated pages |
-| OpenRouter for the hosted model | One key, many models |
 | all-MiniLM-L6-v2 for search embeddings | Small, runs locally, same for both setups |
 | A small layer of fixed rules in front of the model (`unibot/desk.py`, `rephrase.py`, `confirm.py`) | A 4B model must not decide about emergencies, confirmations or fees. The rules read the database and name the policy page |
 | SQLite | No server to run; enough for a demo with several students |
@@ -20,7 +20,7 @@
 | Separate environments for Rasa and the web app | Their packages do not clash |
 
 ## Test results
-All conversations ran on the local model through the web page's own API, with invented students. None of them
+All conversations ran through the web page's own API, on the local model unless a row names GLM, with invented students. None of them
 were written by real students.
 
 | Test | Result | What it says |
@@ -34,11 +34,13 @@ were written by real students.
 | **70 new conversations, first review** | **31 fully right** | The repeated scenarios had become too easy |
 | **62 new conversations, second review, after fixing the first** | **45 fully right** (36 of 45 ordinary, 9 of 17 hard) | Side questions could disturb an open repair report |
 | **60 new conversations, third review, after fixing the second** | **39 fully right** (32 of 45 ordinary, 7 of 15 hard) | No ticket without a yes, but report answers such as "does not turn on" were taken for questions |
-| The free cloud model, 7 repair reports, with reasoning | 2 of 7, 10 of 22 turns over the 30 s limit | Far too slow |
-| The same model without reasoning, 29 December 2026 | 10 messages, all answered in 0.7 to 3.4 s, 2 of 2 repair reports filed | Fast enough for a demo, but a very small test |
+| GLM-4.7-Flash in the cloud, the 83 regression conversations, before and after two fixes | 81 and 83 of 83 | "The door is damaged" was accepted without asking what is wrong |
+| GLM-4.7-Flash, 40 new questions, before and after fixing | 37 and 39 of 40 | The last miss was a mistake in the test: the student had asked for their own exams |
+| **GLM-4.7-Flash, 30 more new questions, nothing fixed afterwards** | **25 of 30** | For example, "a guest speaker needs internet" started a repair report |
 
-The main findings of the third review were fixed too, but no fourth set of new conversations has been run since. So the honest
-number for new, unseen conversations is about two out of three, not the 67 of 67 of the repeated scenarios.
+The main findings of the third review were fixed too, but the local model has had no fourth set of new conversations since. So its
+honest number for new, unseen conversations is about two out of three, not the 67 of 67 of the repeated scenarios. The 30 new questions
+for GLM were mostly single questions, which are easier than whole conversations, so the two numbers cannot be compared.
 
 The lesson: a test set that is used while fixing stops measuring quality. The failed review conversations are now regression
 tests (`tests/regression/`), and the next honest number needs new conversations again.

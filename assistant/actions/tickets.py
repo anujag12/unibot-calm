@@ -2,6 +2,7 @@ from rasa_sdk import Action
 from rasa_sdk.events import SlotSet
 
 from unibot import auth, campus, confirm, tickets
+from unibot.analytics import CONVERSATION_LENGTH
 
 
 class ActionLoadPhotoSuggestion(Action):
@@ -41,6 +42,19 @@ class ActionCheckItem(Action):
         return [SlotSet("broken_item", tickets.clean_item(item)), SlotSet("report_status", "ok")]
 
 
+def was_asked(tracker) -> bool:
+    """Did the assistant already ask what is wrong, right before the student's last message?"""
+    seen_user = False
+    for event in reversed(tracker.events):
+        if event.get("event") == "user":
+            if seen_user:
+                return False
+            seen_user = True
+        elif event.get("event") == "bot" and seen_user and "What is wrong with the" in (event.get("text") or ""):
+            return True
+    return False
+
+
 class ActionCheckReport(Action):
     """Rejects vague or nonsensical item/damage text from the language model and asks again."""
 
@@ -49,7 +63,8 @@ class ActionCheckReport(Action):
 
     def run(self, dispatcher, tracker, domain):
         words = sources(tracker)
-        status, item, damage = tickets.clean_report(tracker.get_slot("broken_item"), tracker.get_slot("damage"), words)
+        status, item, damage = tickets.clean_report(tracker.get_slot("broken_item"), tracker.get_slot("damage"), words,
+                                                    asked=was_asked(tracker))
         if status == "item":
             return [SlotSet("broken_item", None), SlotSet("report_status", "item")]
         if status == "damage":
@@ -90,7 +105,8 @@ class ActionCreateTicket(Action):
             return [SlotSet("ticket_confirmed", None), SlotSet("report_status", "unconfirmed")]
         try:
             number = tickets.create_ticket(student_id, tracker.get_slot("room_code"), tracker.get_slot("broken_item"),
-                                           tracker.get_slot("damage"), tracker.get_slot("ticket_confirmed"))
+                                           tracker.get_slot("damage"), tracker.get_slot("ticket_confirmed"),
+                                           tracker.sender_id[:CONVERSATION_LENGTH])
         except ValueError:
             dispatcher.utter_message(text="I could not create the ticket because details are missing or unconfirmed.")
             return []

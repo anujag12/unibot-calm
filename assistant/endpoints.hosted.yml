@@ -7,11 +7,12 @@ tracker_store:
 model_groups:
   - id: conversation_llm
     models:
-      - provider: openrouter
-        model: ${OPENROUTER_MODEL}
-        api_key: ${OPENROUTER_API_KEY}
+      - provider: self-hosted              # Cloudflare Workers AI, through its OpenAI-style address
+        model: "@cf/zai-org/glm-4.7-flash"
+        api_base: https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1
+        api_key: ${CLOUDFLARE_API_TOKEN}
         temperature: 0.0
-        reasoning_effort: none   # with reasoning, the free model took 4 to 18 s per call instead of 1 to 2 s
+        extra_body: {chat_template_kwargs: {enable_thinking: false}}   # without this, GLM thinks for some seconds first
         timeout: 30
   - id: search_embeddings          # keep identical in both files
     models:

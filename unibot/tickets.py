@@ -32,9 +32,10 @@ def clean_item(item: str) -> str:
     return re.sub(r"\s+(of|in|at|from)\s+(room\s+)?[A-Z]-?\d{3}$", "", item, flags=re.I).strip(" .,!")
 
 
-def clean_report(item: str, damage: str, texts: list = None) -> tuple:
+def clean_report(item: str, damage: str, texts: list = None, asked: bool = True) -> tuple:
     """Check what the language model extracted. Returns (status, item, damage); status is ok, item or damage.
-    Vague or question-like text is rejected so the assistant asks again instead of filing nonsense."""
+    Vague or question-like text is rejected so the assistant asks again instead of filing nonsense.
+    asked=False: the student was not asked for details yet, so "broken" or "damaged" alone is not enough."""
     item = clean_item(item)
     damage = re.sub(r"^(it'?s|it is|is|are|was|has been|got)\s+", "", (damage or "").strip(), flags=re.I).strip(" .,!") or ""
     if item.lower() in VAGUE_ITEMS or len(item) < 2 or item.endswith("?") or QUESTION_START.match(item) \
@@ -42,7 +43,7 @@ def clean_report(item: str, damage: str, texts: list = None) -> tuple:
             or not supported(item, texts):
         return "item", "", damage
     if damage.lower() in VAGUE_DAMAGE or damage.endswith("?") or QUESTION_START.match(damage) or len(damage) < 3 \
-            or not supported(damage, texts):
+            or not supported(damage, texts) or (not asked and TOO_GENERAL.fullmatch(damage)):
         return "damage", item, ""
     return "ok", item, damage
 
@@ -74,7 +75,7 @@ def damage_in(item: str, text: str) -> str:
     return "" if TOO_GENERAL.fullmatch(damage) else damage
 
 
-def create_ticket(student_id: str, room: str, item: str, damage: str, confirmed: bool) -> int:
+def create_ticket(student_id: str, room: str, item: str, damage: str, confirmed: bool, conversation: str = "") -> int:
     """Checks everything itself; it does not rely on the order of the conversation."""
     if confirmed is not True:
         raise ValueError("The student has not confirmed the report")
@@ -84,8 +85,8 @@ def create_ticket(student_id: str, room: str, item: str, damage: str, confirmed:
     with connect() as db:
         if not db.execute("SELECT 1 FROM places WHERE code=?", (room,)).fetchone():
             raise ValueError("Unknown room")
-        cursor = db.execute("INSERT INTO tickets(student_id, room, item, damage, created_at) VALUES (?,?,?,?,?)",
-                            (student_id, room, item, damage, datetime.now().isoformat(timespec="seconds")))
+        cursor = db.execute("INSERT INTO tickets(student_id, room, item, damage, created_at, conversation) VALUES (?,?,?,?,?,?)",
+                            (student_id, room, item, damage, datetime.now().isoformat(timespec="seconds"), conversation))
         return cursor.lastrowid
 
 

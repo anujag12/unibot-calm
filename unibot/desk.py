@@ -16,6 +16,9 @@ FEE_LIMIT = 10.0  # unpaid fees above this block borrowing and renewal, see data
 LOST = re.compile(r"\b(?:i(?:'ve| have)? (?:just )?(?:lost|misplaced|left)|(?:i )?(?:can'?t|cannot) find|lost|missing) my (?:\w+ )?"
                   r"(student card|id card|student id|card|id|keys?|wallet|purse|phone|laptop|tablet|bag|backpack|umbrella|jacket|coat|"
                   r"scarf|hat|gloves|bottle|headphones|earphones|airpods|glasses|charger|usb stick|calculator|watch|ring|bike)\b(?! (at home|in my|charger|reader|payment|to success|number|cable))", re.I)
+LEFT_BEHIND = re.compile(r"\bsomething (that )?i(?:'ve| have)? (left|lost|forgot)\b|\bi(?:'ve| have)? (left|lost|forgot) something\b|\blost (and found|property)\b", re.I)
+PRINTING = re.compile(r"\b(can|could|may|how do) i\b.*\b(print|photocopy)\b", re.I)
+EXAM_PERIOD = re.compile(r"\bwhen (are|is|do|does)\b.*\b(winter|summer|semester)\b.*\bexams?\b|\bexam periods?\b", re.I)
 FOUND = re.compile(r"\bi(?:'ve| have)? (?:just )?found (?:a|an|some|someone'?s) (?:\w+ )?"
                    r"(card|id|keys?|wallet|purse|phone|laptop|bag|backpack|umbrella|jacket|glasses|headphones)\b", re.I)
 WIFI = re.compile(r"\b(wi-?fi|wlan|eduroam|internet)\b", re.I)
@@ -198,6 +201,14 @@ def answer(student_id: str, message: str, seen: dict):
                     + (" I don't know whether you can sit an exam without it. Please ask the Exam Office, room A-110."
                        if EXAM.search(text) else "")) + page("student-card")
         return "Lost items are collected at the reception, room A-001. Unclaimed items are kept for three months." + page("lost-property")
+    if LEFT_BEHIND.search(text):
+        return "Lost items are collected at the reception, room A-001. Unclaimed items are kept for three months." + page("lost-property")
+    if PRINTING.search(text) and not DAMAGE.search(text) and not re.search(r"\b(rooms?|shop|3d|lab|report)\b", text, re.I):
+        return ("Printers are in the library and in room C-002. A black and white page costs 0.05 EUR and a colour page 0.15 EUR, "
+                "paid with the student card.") + page("printing")
+    if EXAM_PERIOD.search(text) and not re.search(r"\b(my|i|regist\w*|library|open|results?)\b", text, re.I):
+        return ("Winter semester 2026/27 exams take place from 8 to 26 February 2027, summer semester 2027 exams from 26 July to "
+                "13 August 2027.") + page("exam-periods")
     if FOUND.search(text):
         return "Thank you. Please bring it to the reception, room A-001. Lost items are collected there." + page("lost-property")
 

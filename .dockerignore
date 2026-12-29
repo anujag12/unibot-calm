@@ -5,6 +5,9 @@
 !vision/**
 !assistant/**
 !data/docs/**
+!scripts/build_data.py
+!scripts/policy_pages.py
+!scripts/cloud.sh
 **/__pycache__
 assistant/.rasa
 assistant/models

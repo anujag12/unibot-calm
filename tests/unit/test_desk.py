@@ -102,6 +102,14 @@ class DeskTest(base.DataTest):
                            ("when does the IT help desk close", "17:00"), ("whats cheaper today, the vegan or the vegetarian dish", "cheapest first")):
             self.assertIn(part, self.ask(text) or "", text)
 
+    def test_printing_lost_things_and_exam_periods(self):
+        for text, part in (("Can I print in the library?", "C-002"), ("how do I photocopy a book", "0.05 EUR"),
+                           ("where do I find something I left in a lecture hall", "A-001"), ("when are the winter exams", "8 to 26 February")):
+            self.assertIn(part, self.ask(text) or "", text)
+        for text in ("where is the print room", "where is the 3D printing lab", "the printer in C-002 can't print", "when are my exams this winter",
+                     "who left the lecture"):
+            self.assertIsNone(self.ask(text), text)
+
     def test_reregister_is_not_respelled(self):
         from unibot import spell
         self.assertEqual(spell.correct("when is the deadline to reregister"), "when is the deadline to reregister")

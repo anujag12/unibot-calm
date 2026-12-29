@@ -11,8 +11,9 @@ UniBot has four running parts. The browser talks only to the web gateway.
 | Photo and voice service | 8000 | `vision/` | Turns speech into text, names the broken item in a photo |
 | Ollama | 11434 | `scripts/Modelfile.local` | Runs the local language model |
 
-OpenRouter is optional. It is for computers that cannot run a language model, and it answers in place of Ollama for text. Photos still
-need Ollama. The Colab notebook does not use OpenRouter.
+The cloud way uses GLM-4.7-Flash at Cloudflare Workers AI in place of Ollama. It is for computers that cannot run a language model, and
+for an online demo. Everything else stays the same: the flows, the exact answers, the document search and the prompts. GLM answers text
+only, so recognising photos still needs Ollama. The Colab notebook uses Ollama too.
 
 ## What happens to a message?
 

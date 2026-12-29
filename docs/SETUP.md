@@ -8,18 +8,18 @@ If you only want to try UniBot, open `colab/UniBot_Colab.ipynb` in Google Colab.
 
 UniBot needs a language model. There are two ways to get one.
 
-| | Local, with Ollama | Cloud, with OpenRouter |
+| | Local, with Ollama | Cloud, with GLM-4.7-Flash |
 | --- | --- | --- |
 | Choose it if | You have an Apple Silicon Mac, or a computer with a strong graphics card | Your computer cannot run a language model |
-| Keys | Rasa licence | Rasa licence and OpenRouter key |
+| Keys | Rasa licence | Rasa licence and free Cloudflare token |
 | Disk space | About 7 GB | About 3 GB |
-| Speed in my tests | Half of the answers within 5.5 s, all within 23 s | Free model: 0.7 to 3.4 s, but only 10 messages tested |
+| Speed in my tests | Half of the answers within 5.5 s, all within 23 s | Half of the answers within 0.5 s, 90% within 2.3 s, slowest 16.2 s, in 153 test conversations |
 | Text and voice | Yes | Yes |
 | Photo of something broken | Yes | No, UniBot asks you to describe it instead |
-| Where the chat text goes | It stays on your computer | To OpenRouter, an outside company |
+| Where the chat text goes | It stays on your computer | To Cloudflare, an outside company |
 
-The free cloud model allows about 50 requests a day, and one question needs 1 or 2 of them. The large test runs were done only with the
-local way, so I recommend it if your computer can do it. The steps below say where the two ways differ.
+Cloudflare's free plan is enough for about 700 questions a day by my measurement. [Cloudflare says](https://developers.cloudflare.com/workers-ai/platform/data-usage/)
+that it does not train on your messages. If your computer can do it, the local way keeps everything on your computer. The steps below say where the two ways differ.
 
 ## What do you need?
 
@@ -31,7 +31,7 @@ local way, so I recommend it if your computer can do it. The steps below say whe
 | [uv](https://docs.astral.sh/uv/) | any | Installs Python 3.11 and the packages |
 | [Ollama](https://ollama.com) | tested with 0.35.1 | Only for the local way |
 | Rasa licence key | Rasa Pro 3.22 | Free Developer Edition, see below |
-| OpenRouter key | | Only for the cloud way |
+| Cloudflare account | free plan | Only for the cloud way |
 
 ## Which keys do you need?
 
@@ -45,12 +45,13 @@ Rasa Pro does not train or start without a licence key.
 
 Use your own key. Rasa's terms do not allow sharing it.
 
-### 2. OpenRouter key (only for the cloud way)
+### 2. Cloudflare token (only for the cloud way)
 
-1. Create an account on [openrouter.ai](https://openrouter.ai) and create an API key there.
-2. Choose a model whose name ends in `:free` if you do not want to pay. I tested `nvidia/nemotron-3.5-lightning:free`.
+1. Create a free account on [dash.cloudflare.com](https://dash.cloudflare.com).
+2. Open **Workers AI** and choose **Use REST API**.
+3. Create a Workers AI API token there. Copy the token, which is shown only once, and the account ID.
 
-Free models have a daily limit, see [OpenRouter's limits](https://openrouter.ai/docs/api/reference/limits). I have not tested a paid model.
+The free plan has a daily limit, see [Cloudflare's prices](https://developers.cloudflare.com/workers-ai/platform/pricing/).
 
 ## Installation
 
@@ -87,8 +88,8 @@ Open `.env` in an editor and fill it in:
 | `RASA_LICENSE` | always | Your Rasa licence key |
 | `LOCAL_API_BASE` | local | Keep `http://127.0.0.1:11434/v1` |
 | `LOCAL_MODEL` | local | Keep `unibot-qwen` |
-| `OPENROUTER_API_KEY` | cloud | Your OpenRouter key |
-| `OPENROUTER_MODEL` | cloud | For example `nvidia/nemotron-3.5-lightning:free` |
+| `CLOUDFLARE_ACCOUNT_ID` | cloud | Your Cloudflare account ID |
+| `CLOUDFLARE_API_TOKEN` | cloud | Your Workers AI token |
 
 Write no spaces around the `=`. Git ignores `.env`, so your keys stay on your computer. Never commit this file.
 
@@ -157,7 +158,7 @@ the network NH-Campus and show a source.
 | Rasa complains about the licence | Check `RASA_LICENSE` in `.env`: the whole key, on one line, no spaces |
 | Rasa says there is no trained model | Do step 6 |
 | The page opens, but answers say the assistant is not available | Check that terminal 1 is still running. Rasa needs some time to start |
-| Only questions about rules fail | Local: check that Ollama is running and that `ollama list` shows `unibot-qwen`. Cloud: your daily limit may be reached, or the free model is busy |
+| Only questions about rules fail | Local: check that Ollama is running and that `ollama list` shows `unibot-qwen`. Cloud: check the two Cloudflare lines in `.env`. Your daily limit may also be reached |
 | `address already in use` | Another program uses port 5005, 8000 or 8501. Stop it, or an older UniBot that is still running |
 | Dates look wrong | The demo's "today" is always Monday 11 January 2027 |
 

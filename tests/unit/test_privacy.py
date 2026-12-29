@@ -50,6 +50,12 @@ class ReportCheckTest(DataTest):
         tracker.slots["photo_details"] = None  # without a photo the same details would be invented
         self.assertEqual(run(ActionCheckItem(), tracker)[1]["report_status"], "item")
 
+    def test_damaged_alone_is_asked_about_once(self):
+        from unibot.tickets import clean_report
+        self.assertEqual(clean_report("door", "damaged", ["the door is damaged"], asked=False)[0], "damage")
+        self.assertEqual(clean_report("door", "damaged", ["the door is damaged"], asked=True)[0], "ok")
+        self.assertEqual(clean_report("door", "does not close", ["the door does not close"], asked=False)[0], "ok")
+
     def test_vague_or_question_like_text_is_rejected(self):
         from unibot.tickets import clean_report
         self.assertEqual(clean_report("projector", "no picture"), ("ok", "projector", "no picture"))

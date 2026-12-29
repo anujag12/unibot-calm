@@ -74,6 +74,13 @@ code { background: var(--accent-soft); padding: 1px 5px; border-radius: 6px; fon
   padding: 12px 16px; font-weight: 600; }
 .primary:hover { background: var(--accent-dark); }
 .primary:disabled { opacity: 0.6; cursor: default; }
+.privacy { font-size: 13px; margin: 6px 0 0; }
+.privacy a, #privacy-chat a, .notice-page a { color: var(--accent-dark); }
+.notice-page { max-width: 720px; margin: 0 auto; padding: 40px 24px 64px; }
+.notice-page h1 { font-size: 28px; margin: 24px 0 8px; }
+.notice-page h2 { font-size: 18px; margin: 28px 0 6px; }
+.notice-page p, .notice-page ul { margin: 0 0 10px; }
+.notice-page li { margin-bottom: 6px; }
 
 /* ---------- app shell ---------- */
 .app { height: 100dvh; display: grid; grid-template-columns: 300px 1fr; grid-template-rows: var(--topbar) 1fr; }

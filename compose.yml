@@ -17,8 +17,8 @@ services:
       UNIBOT_MODE: ${UNIBOT_MODE:-local}
       UNIBOT_CONVERSATION_DB: /srv/data/conversation.db
       RASA_LICENSE: ${RASA_LICENSE:?set it in .env}
-      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
-      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
+      CLOUDFLARE_ACCOUNT_ID: ${CLOUDFLARE_ACCOUNT_ID:-}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
       LOCAL_MODEL: ${LOCAL_MODEL:-unibot-qwen}
       LOCAL_API_BASE: http://host.docker.internal:11434/v1
     volumes: ["./data:/srv/data", "./assistant/models:/srv/assistant/models:ro", "embeddings:/srv/assistant/.rasa"]

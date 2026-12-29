@@ -59,7 +59,9 @@ def student_hash(student_id: str) -> str:
 
 def log_turn(conversation: str, student_id: str, channel: str, user_text: str, bot_text: str,
              latency_ms: int, error: bool) -> None:
-    """Never lets a logging problem break the chat."""
+    """Never lets a logging problem break the chat. A public demo (UNIBOT_SHARED=1) keeps no analysis rows."""
+    if os.environ.get("UNIBOT_SHARED") == "1":
+        return
     try:
         with database() as db:
             db.execute("INSERT INTO turns(ts, conversation, student, channel, user_text, bot_text, latency_ms, error) "
@@ -82,7 +84,15 @@ def delete_conversation(conversation: str) -> None:
             db.execute("DELETE FROM events WHERE substr(sender_id, 1, ?)=?", (CONVERSATION_LENGTH, conversation))
 
 
-def delete_older_than(days: int) -> tuple:
+def finished_conversations(live: set, before: float) -> set:
+    """Conversations in Rasa's events without a session and without an event since this time."""
+    with database() as db:
+        rows = db.execute("SELECT substr(sender_id, 1, ?) AS c, MAX(timestamp) FROM events GROUP BY c",
+                          (CONVERSATION_LENGTH,)).fetchall() if _has_events(db) else []
+    return {c for c, last in rows if c not in live and last < before}
+
+
+def delete_older_than(days: float) -> tuple:
     """Retention: remove turns and Rasa events older than this. Returns how many of each."""
     limit = datetime.now() - timedelta(days=days)
     with database() as db:

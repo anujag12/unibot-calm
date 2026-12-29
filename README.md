@@ -45,7 +45,7 @@ from a university course exercise; the code and data here are written separately
 | Good for | Trying UniBot quickly | Working on the code |
 | You install | Nothing | uv, and Ollama for a local model |
 | You need | A Google account and your own free Rasa key | Your own free Rasa key; tested only on Apple Silicon |
-| Language model | Runs on Colab's GPU | Runs on your computer, or in the cloud with OpenRouter if your computer is too weak |
+| Language model | Runs on Colab's GPU | Runs on your computer, or in the cloud with GLM-4.7-Flash if your computer is too weak |
 | Start here | [`colab/`](colab/) or the badge at the top | [`docs/SETUP.md`](docs/SETUP.md) |
 
 ### In Google Colab
@@ -62,7 +62,15 @@ After the setup, start Ollama, then start UniBot with two terminals (the guide a
 scripts/rasa.sh local run      # terminal 1: the assistant
 scripts/app.sh                 # terminal 2: the web page, at http://127.0.0.1:8501
 ```
-Log in with an account from `data/DEMO_LOGINS.md`, for example `S1001` and `harbour-8887`.
+
+### Demo logins
+| Student ID | Password | Good for trying |
+| --- | --- | --- |
+| `S1001` | `harbour-8887` | Late library fees |
+| `S1002` | `harbour-5434` | Borrowed books without late fees |
+| `S1004` | `harbour-4487` | No borrowed books |
+
+All students are invented. More logins are in [`data/DEMO_LOGINS.md`](data/DEMO_LOGINS.md).
 
 ## How well does it work?
 All conversations below ran on the local model and were written for testing, not by real students.

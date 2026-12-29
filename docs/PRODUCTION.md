@@ -34,6 +34,8 @@ UniBot is a demo with synthetic data. This page lists what is in place and what 
 | Usage summary | `.venv/bin/python scripts/analyze_conversations.py` |
 | Delete old data | `.venv/bin/python scripts/maintenance.py clean --days 30`, once a day |
 | HTTPS | Put a proxy in front and set `UNIBOT_HTTPS=1` |
+| Online demo in one container | `docker build --target cloud`, see the `Dockerfile`. Its data is new after every start, each browser sees only its own chats (`UNIBOT_SHARED=1`), and logging out deletes them, as does the end of a session (30 minutes without activity), or 24 hours at the latest (`UNIBOT_DELETE_AFTER_HOURS`) |
+| Privacy notice | `/privacy`, from `webapp/privacy.html`. Needs `UNIBOT_OPERATOR` and `UNIBOT_CONTACT`; `UNIBOT_ADDRESS` is optional. The online demo does not start without the first two |
 
 ## Known limits of the current protection
 - Rasa's own port has no password. It must stay on this computer or inside the container network, as it is now.

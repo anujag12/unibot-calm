@@ -4,6 +4,8 @@ The browser holds a random session token in an HttpOnly cookie. This server uses
 Rasa sender ID, so the browser, the chat text and the language model can never change who is asking.
 """
 
+import asyncio
+import html
 import json
 import logging
 import os
@@ -11,12 +13,13 @@ import re
 import time
 import uuid
 from collections import OrderedDict
-from datetime import datetime
+from contextlib import asynccontextmanager
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import requests
 from fastapi import FastAPI, HTTPException, Request, Response, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 from starlette.concurrency import run_in_threadpool
@@ -30,13 +33,68 @@ from unibot.sources import web_links
 RASA_URL = os.environ.get("RASA_URL", "http://127.0.0.1:5005/webhooks/rest/webhook")
 VISION_URL = os.environ.get("VISION_URL", "http://127.0.0.1:8000")
 COOKIE = "unibot_session"
+CHATS_COOKIE = "unibot_chats"  # only with UNIBOT_SHARED=1: the IDs of this browser's own chats
 STATIC = Path(__file__).parent / "static"
 MAX_UPLOAD = 4 * 1024 * 1024
 PHOTO_MESSAGE = "I want to report the broken item in my photo"
 MODEL_DOWN = "I am having trouble with that"  # Rasa's own reply when the language model fails or is too slow
 UNAVAILABLE = "The assistant is not available right now. Please try again later."
 
-app = FastAPI(title="UniBot", docs_url=None, redoc_url=None, openapi_url=None)
+
+def delete_old_chats(hours: float) -> None:
+    """Chats, reports, Rasa's events and idle sessions older than this."""
+    limit = (datetime.now() - timedelta(hours=hours)).isoformat(timespec="seconds")
+    with connect() as db:
+        db.execute("DELETE FROM messages WHERE sent_at < ?", (limit,))
+        db.execute("DELETE FROM tickets WHERE created_at < ?", (limit,))
+    analytics.delete_older_than(hours / 24)
+    auth.purge_expired()
+
+
+def forget(conversations) -> None:
+    """Remove these chats completely: messages, repair reports, analysis rows and Rasa's events."""
+    for chat in {c for c in conversations if c}:
+        with connect() as db:
+            db.execute("DELETE FROM messages WHERE conversation=?", (chat,))
+            db.execute("DELETE FROM tickets WHERE conversation=?", (chat,))
+        analytics.delete_conversation(chat)
+
+
+def delete_finished_chats(now: float = None) -> None:
+    """Public demo: a chat goes when its session has ended and nothing was written in it for as long as a session may be idle."""
+    before = (time.time() if now is None else now) - auth.IDLE_SECONDS
+    auth.purge_expired(now)
+    with connect() as db:
+        live = {r["token"][:analytics.CONVERSATION_LENGTH] for r in db.execute("SELECT token FROM sessions")}
+        rows = db.execute("SELECT conversation, MAX(at) AS last FROM (SELECT conversation, sent_at AS at FROM messages UNION ALL "
+                          "SELECT conversation, created_at FROM tickets) WHERE conversation != '' GROUP BY conversation").fetchall()
+    limit = datetime.fromtimestamp(before).isoformat(timespec="seconds")
+    forget({r["conversation"] for r in rows if r["conversation"] not in live and r["last"] < limit}
+           | analytics.finished_conversations(live, before))
+
+
+@asynccontextmanager
+async def lifespan(_):
+    """With UNIBOT_DELETE_AFTER_HOURS, old chats are deleted every 5 minutes, a bit early so that the limit is kept."""
+    hours = float(os.environ.get("UNIBOT_DELETE_AFTER_HOURS") or 0)
+
+    async def clean():
+        while True:
+            try:
+                await run_in_threadpool(delete_old_chats, max(hours - 0.5, 0.1))
+                if os.environ.get("UNIBOT_SHARED") == "1":
+                    await run_in_threadpool(delete_finished_chats)
+            except Exception:
+                logging.getLogger("unibot").exception("could not delete old chats")
+            await asyncio.sleep(300)
+
+    task = asyncio.create_task(clean()) if hours else None
+    yield
+    if task:
+        task.cancel()
+
+
+app = FastAPI(title="UniBot", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 
 
 access_log = logging.getLogger("unibot.access")
@@ -139,6 +197,8 @@ def ensure_schema() -> None:
     with connect() as db:
         if "conversation" not in [r["name"] for r in db.execute("PRAGMA table_info(messages)")]:
             db.execute("ALTER TABLE messages ADD COLUMN conversation TEXT NOT NULL DEFAULT ''")
+        if "conversation" not in [r["name"] for r in db.execute("PRAGMA table_info(tickets)")]:
+            db.execute("ALTER TABLE tickets ADD COLUMN conversation TEXT NOT NULL DEFAULT ''")
 
 
 ensure_schema()
@@ -169,9 +229,27 @@ def profile(student_id: str) -> dict:
     }
 
 
+def own_chats(request: Request):
+    """On a public demo many visitors use the same login (UNIBOT_SHARED=1), so each browser sees only its own chats.
+    None means no such limit."""
+    if os.environ.get("UNIBOT_SHARED") != "1":
+        return None
+    return [c for c in request.cookies.get(CHATS_COOKIE, "").split(".") if c][-20:]
+
+
 def set_cookie(request: Request, response: Response, token: str) -> None:
+    mine = own_chats(request)
+    if mine is not None:
+        response.set_cookie(CHATS_COOKIE, ".".join((mine + [conversation_of(token)])[-20:]), httponly=True,
+                            samesite="strict", secure=secure(request), max_age=7 * 24 * 3600, path="/")
     response.set_cookie(COOKIE, token, httponly=True, samesite="strict", secure=secure(request),
                         max_age=auth.IDLE_SECONDS * 4, path="/")
+
+
+@app.get("/api/public")
+def public_demo():
+    """Is this a public copy with a privacy notice?"""
+    return {"privacy": bool(os.environ.get("UNIBOT_OPERATOR") and os.environ.get("UNIBOT_CONTACT"))}
 
 
 @app.post("/api/login")
@@ -193,7 +271,12 @@ def login(body: Login, request: Request, response: Response):
 
 @app.post("/api/logout")
 def logout(request: Request, response: Response):
-    auth.logout(request.cookies.get(COOKIE, ""))
+    """On a public demo, logging out also deletes everything this browser wrote."""
+    token, mine = request.cookies.get(COOKIE, ""), own_chats(request)
+    auth.logout(token)
+    if mine is not None:
+        forget(mine + ([conversation_of(token)] if token else []))
+        response.delete_cookie(CHATS_COOKIE, path="/")
     response.delete_cookie(COOKIE, path="/")
     return {"ok": True}
 
@@ -218,7 +301,10 @@ def chats(request: Request):
             "(SELECT text FROM messages m2 WHERE m2.student_id=m.student_id AND m2.conversation=m.conversation "
             " AND m2.role='user' ORDER BY m2.id LIMIT 1) AS title "
             "FROM messages m WHERE student_id=? AND conversation != '' GROUP BY conversation "
-            "HAVING title IS NOT NULL ORDER BY MAX(id) DESC LIMIT 50", (student_id,)).fetchall()
+            "HAVING title IS NOT NULL ORDER BY MAX(id) DESC LIMIT ?", (student_id, 50 if own_chats(request) is None else 5000)).fetchall()
+    mine = own_chats(request)
+    if mine is not None:
+        rows = [r for r in rows if r["conversation"] in mine]
     return [{"id": r["conversation"], "started": r["started"], "messages": r["n"], "title": r["title"][:60],
              "current": r["conversation"] == conversation_of(token)} for r in rows]
 
@@ -226,6 +312,9 @@ def chats(request: Request):
 @app.get("/api/chats/{chat_id}")
 def chat_messages(chat_id: str, request: Request):
     _, student_id = current_student(request)
+    mine = own_chats(request)
+    if mine is not None and chat_id not in mine:
+        raise HTTPException(404, "Chat not found")
     with connect() as db:
         rows = db.execute("SELECT role, text, sent_at FROM messages WHERE student_id=? AND conversation=? ORDER BY id",
                           (student_id, chat_id)).fetchall()
@@ -237,6 +326,9 @@ def chat_messages(chat_id: str, request: Request):
 @app.delete("/api/chats/{chat_id}")
 def delete_chat(chat_id: str, request: Request):
     _, student_id = current_student(request)
+    allowed = own_chats(request)
+    if allowed is not None and chat_id not in allowed:
+        return {"ok": True}
     with connect() as db:
         mine = db.execute("DELETE FROM messages WHERE student_id=? AND conversation=?", (student_id, chat_id)).rowcount
     if mine:  # only the owner may remove the analytics rows and Rasa events of a chat
@@ -590,6 +682,23 @@ def readyz():
 @app.get("/")
 def index():
     return FileResponse(STATIC / "index.html")
+
+
+@app.get("/privacy")
+def privacy():
+    """The privacy notice of a public demo. The name and contact come from the settings, never from the code."""
+    name, contact = os.environ.get("UNIBOT_OPERATOR"), os.environ.get("UNIBOT_CONTACT")
+    if not name or not contact:
+        raise HTTPException(404, "This copy of UniBot has no privacy notice")
+    address = os.environ.get("UNIBOT_ADDRESS", "")
+    text = (STATIC.parent / "privacy.html").read_text(encoding="utf-8")
+    shown = html.escape(contact)
+    if contact.startswith("https://"):  # a web page, for example GitHub Issues
+        shown = f'<a href="{shown}">{shown}</a><br>This page is public, so please do not write personal details there.'
+    for mark, value in (("{{name}}", html.escape(name)), ("{{contact}}", shown),
+                        ("{{address}}", html.escape(address) + "<br>" if address else "")):
+        text = text.replace(mark, value)
+    return HTMLResponse(text)
 
 
 app.mount("/static", StaticFiles(directory=STATIC), name="static")

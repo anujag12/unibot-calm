@@ -7,6 +7,7 @@ import shutil
 import sqlite3
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -514,6 +515,96 @@ class GatewayTests(unittest.TestCase):
         self.assertIn("UniBot", c.get("/").text)
         self.assertEqual(c.get("/static/icons/image.svg").status_code, 200)
         self.assertEqual(c.get("/openapi.json").status_code, 404)
+
+    def test_visitors_of_a_public_demo_do_not_see_each_others_chats(self):
+        with mock.patch.dict(os.environ, {"UNIBOT_SHARED": "1"}):
+            first, second = client("S1004"), client("S1004")
+            first.post("/api/chat", json={"message": "hello"})
+            chat = first.get("/api/chats").json()[0]["id"]
+            self.assertNotIn(chat, [x["id"] for x in second.get("/api/chats").json()])
+            self.assertEqual(second.get(f"/api/chats/{chat}").status_code, 404)
+            second.delete(f"/api/chats/{chat}")
+            self.assertEqual(first.get(f"/api/chats/{chat}").status_code, 200)
+            first.post("/api/new-chat")
+            self.assertIn(chat, [x["id"] for x in first.get("/api/chats").json()])
+
+    def test_privacy_notice_needs_a_responsible_person(self):
+        c = TestClient(server.app)
+        with mock.patch.dict(os.environ, {"UNIBOT_OPERATOR": "", "UNIBOT_CONTACT": ""}):
+            self.assertEqual(c.get("/privacy").status_code, 404)
+            self.assertFalse(c.get("/api/public").json()["privacy"])
+        with mock.patch.dict(os.environ, {"UNIBOT_OPERATOR": "Test <Person>", "UNIBOT_CONTACT": "test@example.org"}):
+            page = c.get("/privacy").text
+            self.assertTrue(c.get("/api/public").json()["privacy"])
+        self.assertIn("Test &lt;Person&gt;", page)
+        self.assertIn("test@example.org", page)
+        self.assertNotIn("{{", page)
+        link = "https://example.org/issues"
+        with mock.patch.dict(os.environ, {"UNIBOT_OPERATOR": "Test", "UNIBOT_CONTACT": link}):
+            self.assertIn(f'<a href="{link}">', c.get("/privacy").text)
+
+    def demo_chat(self):
+        """A visitor of the public demo with two chats and a report. Gives the browser and a counter of what is stored."""
+        c = client("S1004")
+        chats = []
+        for _ in range(2):
+            c.post("/api/chat", json={"message": "hello"})
+            sender = auth.sender_id(c.cookies.get(server.COOKIE))
+            chats.append(sender[:16])
+            server.tickets.create_ticket("S1004", "B-201", "lamp", "flickers", True, sender[:16])
+            with server.analytics.database() as db:
+                db.execute("CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY, sender_id TEXT, timestamp REAL)")
+                db.executemany("INSERT INTO events(sender_id, timestamp) VALUES (?, ?)",
+                               [(sender, time.time()), (sender + auth.SIDE, time.time())])
+            c.post("/api/new-chat")
+
+        def stored():
+            marks = ",".join("?" * len(chats))
+            with server.connect() as db, server.analytics.database() as events:
+                return [db.execute(f"SELECT COUNT(*) FROM {t} WHERE conversation IN ({marks})", chats).fetchone()[0]
+                        for t in ("messages", "tickets")] + [
+                    events.execute(f"SELECT COUNT(*) FROM events WHERE substr(sender_id,1,16) IN ({marks})", chats).fetchone()[0]]
+        return c, stored
+
+    def test_logging_out_of_a_public_demo_deletes_everything_of_this_visitor(self):
+        with mock.patch.dict(os.environ, {"UNIBOT_SHARED": "1"}):
+            (first, mine), (_, others) = self.demo_chat(), self.demo_chat()
+            before = others()
+            self.assertEqual(mine(), before)
+            self.assertTrue(all(before))
+            first.post("/api/logout")
+            self.assertEqual(mine(), [0, 0, 0])
+            self.assertEqual(others(), before)
+            self.assertIsNone(first.cookies.get(server.CHATS_COOKIE))
+
+    def test_logging_out_of_a_private_copy_keeps_the_history(self):
+        c, stored = self.demo_chat()
+        before = stored()
+        c.post("/api/logout")
+        self.assertEqual(stored(), before)
+
+    def test_a_closed_public_demo_is_deleted_after_the_session_ends(self):
+        with mock.patch.dict(os.environ, {"UNIBOT_SHARED": "1"}):
+            _, stored = self.demo_chat()
+            before = stored()
+            server.delete_finished_chats(time.time() + 60)
+            self.assertEqual(stored(), before)
+            server.delete_finished_chats(time.time() + auth.IDLE_SECONDS + 60)
+            self.assertEqual(stored(), [0, 0, 0])
+
+    def test_old_chats_and_reports_are_deleted(self):
+        c = client("S1006")
+        c.post("/api/chat", json={"message": "hello"})
+        with server.connect() as db:
+            db.execute("INSERT INTO messages(student_id, role, text, sent_at, conversation) VALUES ('S1006','user','old one','2020-01-01T10:00:00','old')")
+            db.execute("INSERT INTO tickets(student_id, room, item, damage, created_at) VALUES ('S1006','B-201','lamp','flickers','2020-01-01T10:00:00')")
+        server.delete_old_chats(23.5)
+        with server.connect() as db:
+            texts = [r["text"] for r in db.execute("SELECT text FROM messages WHERE student_id='S1006'")]
+            old = db.execute("SELECT COUNT(*) FROM tickets WHERE created_at < '2021'").fetchone()[0]
+        self.assertIn("hello", texts)
+        self.assertNotIn("old one", texts)
+        self.assertEqual(old, 0)
 
 
 class ImageServiceTests(unittest.TestCase):

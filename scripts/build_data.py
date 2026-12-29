@@ -42,7 +42,7 @@ CREATE TABLE exam_registrations(student_id TEXT, course_code TEXT, registered_on
 CREATE TABLE loans(student_id TEXT REFERENCES students, book TEXT, borrowed_on TEXT, due_on TEXT);
 CREATE TABLE tickets(id INTEGER PRIMARY KEY AUTOINCREMENT, student_id TEXT NOT NULL REFERENCES students,
   room TEXT NOT NULL REFERENCES places(code), item TEXT NOT NULL, damage TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL);
+  status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL, conversation TEXT NOT NULL DEFAULT '');
 CREATE TABLE sessions(token TEXT PRIMARY KEY, student_id TEXT NOT NULL REFERENCES students,
   last_seen REAL NOT NULL);
 CREATE TABLE photo_suggestions(token TEXT PRIMARY KEY, item TEXT, damage TEXT, created_at REAL);
