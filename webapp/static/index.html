@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UniBot</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <main id="login" class="login" hidden>
+    <section class="login-brand">
+      <div class="brand"><span class="mark">U</span><span class="brand-name">UniBot</span></div>
+      <h1>Campus questions, answered.</h1>
+      <p>Your classes, exams and loans, professor schedules, rooms, the cafeteria menu and university rules.</p>
+      <p class="fine">Demo with invented students and data.</p>
+    </section>
+    <section class="login-form">
+      <form id="login-form" autocomplete="on">
+        <h2>Log in</h2>
+        <p class="muted">Log in with your student ID and password.</p>
+        <label for="student-id">Student ID</label>
+        <input id="student-id" name="username" autocomplete="username" aria-describedby="login-error" placeholder="For example S1234" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="login-error">
+        <p id="login-error" class="error" role="alert"></p>
+        <button class="primary" type="submit" id="login-button">Log in</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <h1 class="sr-only">UniBot</h1>
+      <button class="icon-button menu-button" id="menu-button" aria-label="Open the menu" aria-expanded="false" aria-controls="sidebar"><i class="icon i-list"></i></button>
+      <div class="brand"><span class="mark">U</span><span class="brand-name">UniBot</span></div>
+      <span class="divider" aria-hidden="true"></span>
+      <span class="university" id="university"></span>
+      <span class="spacer"></span>
+      <span class="date-chip" id="today" title="The date used by this demo"></span>
+      <div class="user-chip"><span class="avatar" id="avatar-small"></span><span id="user-name"></span></div>
+      <button class="ghost" id="new-chat" aria-label="New chat" title="New chat"><i class="icon i-plus"></i><span>New chat</span></button>
+      <button class="ghost" id="logout" aria-label="Log out" title="Log out"><i class="icon i-sign-out"></i><span>Log out</span></button>
+    </header>
+
+    <aside class="sidebar" id="sidebar" aria-label="Student panel">
+      <section class="profile">
+        <span class="avatar large" id="avatar"></span>
+        <div>
+          <strong id="profile-name"></strong>
+          <span class="muted" id="profile-meta"></span>
+        </div>
+      </section>
+      <dl class="facts">
+        <div><dt>Courses</dt><dd id="fact-courses"></dd></div>
+        <div><dt>Next exam</dt><dd id="fact-exam"></dd></div>
+      </dl>
+      <h2><button class="section-toggle" id="shortcuts-toggle" aria-expanded="false" aria-controls="shortcuts">Quick questions</button></h2>
+      <nav class="shortcuts" id="shortcuts" aria-label="Quick questions" hidden>
+        <button data-ask="Show my classes this week"><i class="icon i-calendar-blank"></i>My classes</button>
+        <button data-ask="What is for lunch today?"><i class="icon i-fork-knife"></i>Today's menu</button>
+        <button data-ask="Which exams am I registered for?"><i class="icon i-calendar-check"></i>My exams</button>
+        <button data-ask="Show my library loans"><i class="icon i-books"></i>My loans</button>
+        <button data-ask="Show my repair tickets"><i class="icon i-wrench"></i>My repair tickets</button>
+        <button data-ask="I want to report something broken"><i class="icon i-warning-circle"></i>Report a broken item</button>
+      </nav>
+      <h2><button class="section-toggle" id="history-toggle" aria-expanded="false" aria-controls="history">Chat history</button></h2>
+      <nav class="history" id="history" aria-label="Earlier chats" hidden></nav>
+      <p class="fine">Your records are shown only to you, after login.</p>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <section class="chat" id="chat">
+      <div class="viewing" id="viewing" hidden>
+        <span id="viewing-text"></span>
+        <button class="ghost" id="viewing-back">Back to current chat</button>
+      </div>
+      <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Conversation">
+        <div class="thread" id="thread"></div>
+      </div>
+      <div class="composer-wrap">
+        <p class="notice" id="notice" role="status"></p>
+        <div class="composer" id="composer">
+          <div class="attachment" id="attachment" hidden>
+            <img id="attachment-thumb" alt="Selected photo">
+            <span id="attachment-name"></span>
+            <button class="icon-button small" id="attachment-remove" aria-label="Remove the photo"><i class="icon i-x"></i></button>
+          </div>
+          <div class="row">
+            <input type="file" id="file" accept="image/png,image/jpeg" hidden>
+            <button class="icon-button" id="attach" aria-label="Add a photo of a broken item" title="Add a photo"><i class="icon i-image"></i></button>
+            <textarea id="input" rows="1" placeholder="Ask UniBot a question" aria-label="Message" maxlength="2000"></textarea>
+            <button class="icon-button" id="mic" aria-label="Speak your message" aria-pressed="false" title="Speak"><i class="icon i-microphone"></i></button>
+            <button class="send" id="send" aria-label="Send" title="Send"><i class="icon i-paper-plane-right"></i></button>
+          </div>
+        </div>
+        <p class="fine center">UniBot can make mistakes. Check important dates with the university.</p>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

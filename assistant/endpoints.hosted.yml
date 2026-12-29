@@ -1,0 +1,18 @@
+action_endpoint:
+  actions_module: "actions"
+tracker_store:
+  type: SQL
+  dialect: sqlite
+  db: ${UNIBOT_CONVERSATION_DB}   # set by scripts/rasa.sh; read it with scripts/analyze_conversations.py
+model_groups:
+  - id: conversation_llm
+    models:
+      - provider: openrouter
+        model: ${OPENROUTER_MODEL}
+        api_key: ${OPENROUTER_API_KEY}
+        temperature: 0.0
+        timeout: 30
+  - id: search_embeddings          # keep identical in both files
+    models:
+      - provider: huggingface_local
+        model: sentence-transformers/all-MiniLM-L6-v2

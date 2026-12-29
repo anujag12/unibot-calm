@@ -1,0 +1,5 @@
+Printing and copying - Nordhafen University
+Web page: https://nordhafen.example/printing
+
+Printers are in the library and in room C-002.
+A black and white page costs 0.05 EUR and a colour page 0.15 EUR, paid with the student card.

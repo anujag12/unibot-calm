@@ -1,0 +1,6 @@
+Lost and found - Nordhafen University
+Web page: https://nordhafen.example/lost-property
+
+Lost items are collected at the reception in room A-001.
+Unclaimed items are kept for three months.
+Student cards and ID documents are passed to the Student Office.

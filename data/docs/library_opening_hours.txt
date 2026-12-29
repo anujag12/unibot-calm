@@ -1,0 +1,7 @@
+Library opening hours - Nordhafen University
+Web page: https://nordhafen.example/library-opening-hours
+
+The library is in room B-001 of the Baltic Building.
+Opening hours: Monday to Friday 08:00 to 22:00, Saturday 10:00 to 18:00, closed on Sunday.
+During exam periods the library stays open until 24:00 from Monday to Friday.
+The information desk is staffed Monday to Friday 10:00 to 16:00.

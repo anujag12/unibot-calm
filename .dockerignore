@@ -1,0 +1,10 @@
+**
+!requirements*.txt
+!unibot/**
+!webapp/**
+!vision/**
+!assistant/**
+!data/docs/**
+**/__pycache__
+assistant/.rasa
+assistant/models

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <title id="t">UniBot architecture</title>
+  <desc id="d">The browser talks only to the web gateway. The gateway answers exact questions itself and sends the rest to Rasa CALM. Rasa uses a language model, its actions and a document search. Photos and voice go to a separate service. Records are in SQLite.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#566676"/></marker>
+    <style>
+      .box{fill:#fff;stroke:#0e7c7b;stroke-width:2}
+      .in{fill:#e2f1f0}
+      .data{fill:#fff;stroke:#7f8d9a;stroke-width:1.5}
+      .opt{fill:#fff;stroke:#7f8d9a;stroke-width:1.5;stroke-dasharray:6 5}
+      .h{font-size:18px;font-weight:700;fill:#0f2233}
+      .b{font-size:15px;font-weight:600;fill:#0f2233}
+      .s{font-size:13.5px;fill:#566676}
+      .l{fill:none;stroke:#566676;stroke-width:2;marker-end:url(#a)}
+      .two{marker-start:url(#a)}
+    </style>
+  </defs>
+  <rect width="1200" height="740" rx="14" fill="#f3f5f7"/>
+  <text x="40" y="48" font-size="24" font-weight="700" fill="#0f2233">UniBot architecture</text>
+  <text x="40" y="72" class="s">With the local setup, everything here runs on one computer.</text>
+
+  <rect class="box" x="40" y="240" width="170" height="110" rx="12"/>
+  <text class="h" x="125" y="278" text-anchor="middle">Browser</text>
+  <text class="s" x="125" y="302" text-anchor="middle">Student writes, speaks</text>
+  <text class="s" x="125" y="321" text-anchor="middle">or sends a photo</text>
+
+  <rect class="box" x="290" y="100" width="320" height="400" rx="12"/>
+  <text class="h" x="310" y="132">Web gateway</text>
+  <text class="s" x="310" y="153">FastAPI, port 8501</text>
+  <g>
+    <rect class="in" x="306" y="168" width="288" height="56" rx="8"/><text class="b" x="320" y="191">1. Login session</text><text class="s" x="320" y="212">decides who is asking; message limits</text>
+    <rect class="in" x="306" y="232" width="288" height="56" rx="8"/><text class="b" x="320" y="255">2. Emergency check</text><text class="s" x="320" y="276">shows emergency numbers at once</text>
+    <rect class="in" x="306" y="296" width="288" height="56" rx="8"/><text class="b" x="320" y="319">3. Yes, no, cancel, typing fixes</text><text class="s" x="320" y="340">also keeps an open repair report</text>
+    <rect class="in" x="306" y="360" width="288" height="56" rx="8"/><text class="b" x="320" y="383">4. Exact answers</text><text class="s" x="320" y="404">classes, late fees, exam rules</text>
+    <rect class="in" x="306" y="424" width="288" height="56" rx="8"/><text class="b" x="320" y="447">5. Everything else goes to Rasa</text><text class="s" x="320" y="468">sender ID is a hash of the session</text>
+  </g>
+
+  <rect class="box" x="720" y="100" width="440" height="260" rx="12"/>
+  <text class="h" x="740" y="132">Rasa CALM</text>
+  <text class="s" x="740" y="153">Rasa Pro 3.22, port 5005</text>
+  <rect class="in" x="736" y="170" width="200" height="80" rx="8"/><text class="b" x="750" y="200">Flows</text><text class="s" x="750" y="223">the steps of each task</text>
+  <rect class="in" x="944" y="170" width="200" height="80" rx="8"/><text class="b" x="958" y="200">Command generator</text><text class="s" x="958" y="223">model picks the flow</text>
+  <rect class="in" x="736" y="262" width="200" height="80" rx="8"/><text class="b" x="750" y="292">Actions</text><text class="s" x="750" y="315">read records, file tickets</text>
+  <rect class="in" x="944" y="262" width="200" height="80" rx="8"/><text class="b" x="958" y="292">Document search</text><text class="s" x="958" y="315">policy pages, with sources</text>
+
+  <rect class="data" x="720" y="420" width="250" height="100" rx="12"/>
+  <text class="h" x="740" y="450">SQLite</text>
+  <text class="s" x="740" y="474">unibot.db: records, tickets, chats</text>
+  <text class="s" x="740" y="496">conversation.db: Rasa events</text>
+
+  <rect class="box" x="290" y="570" width="320" height="120" rx="12"/>
+  <text class="h" x="310" y="602">Photo and voice service</text>
+  <text class="s" x="310" y="623">FastAPI, port 8000</text>
+  <text class="s" x="310" y="650">Voice: Whisper turns speech into text</text>
+  <text class="s" x="310" y="671">Photo: the model names item and damage</text>
+
+  <rect class="box" x="720" y="570" width="250" height="120" rx="12"/>
+  <text class="h" x="740" y="602">Ollama</text>
+  <text class="s" x="740" y="623">local, port 11434</text>
+  <text class="s" x="740" y="650">qwen3.5:4b-mlx</text>
+  <text class="s" x="740" y="671">text and photos</text>
+
+  <rect class="opt" x="1000" y="570" width="160" height="120" rx="12"/>
+  <text class="h" x="1018" y="602">OpenRouter</text>
+  <text class="s" x="1018" y="623">optional, cloud</text>
+  <text class="s" x="1018" y="650">text only, instead</text>
+  <text class="s" x="1018" y="671">of Ollama</text>
+
+  <path class="l two" d="M212 295H288"/>
+  <path class="l two" d="M612 230H718"/>
+  <text class="s" x="665" y="219" text-anchor="middle">REST</text>
+  <path class="l two" d="M612 470H718"/>
+  <path class="l two" d="M836 344V418"/>
+  <path class="l two" d="M450 502V568"/>
+  <path class="l two" d="M612 630H718"/>
+  <path class="l two" d="M985 362V540H880V568"/>
+  <path class="l two" stroke-dasharray="6 5" d="M1080 362V568"/>
+</svg>

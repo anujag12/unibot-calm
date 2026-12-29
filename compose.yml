@@ -1,0 +1,50 @@
+# docker compose up --build        (needs .env, data/unibot.db and a trained model in assistant/models: do steps 1 to 6 of docs/SETUP.md first)
+# GitHub builds both images on every push, but the containers have not been started together yet. On Linux: let user 10001 write to data/ and models/ (sudo chown -R 10001 data models), and start Ollama with
+# OLLAMA_HOST=0.0.0.0 behind a firewall, because the containers cannot reach an Ollama that listens only on 127.0.0.1.
+# Only the web page is reachable from outside the containers, and only on this computer.
+x-common: &common
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  volumes: ["./data:/srv/data"]
+  extra_hosts: ["host.docker.internal:host-gateway"]
+
+services:
+  assistant:
+    <<: *common
+    build: {context: ., target: assistant}
+    environment:
+      UNIBOT_MODE: ${UNIBOT_MODE:-local}
+      UNIBOT_CONVERSATION_DB: /srv/data/conversation.db
+      RASA_LICENSE: ${RASA_LICENSE:?set it in .env}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-}
+      LOCAL_MODEL: ${LOCAL_MODEL:-unibot-qwen}
+      LOCAL_API_BASE: http://host.docker.internal:11434/v1
+    volumes: ["./data:/srv/data", "./assistant/models:/srv/assistant/models:ro", "embeddings:/srv/assistant/.rasa"]
+    healthcheck: {test: ["CMD", "curl", "-fsS", "http://127.0.0.1:5005/"], interval: 15s, timeout: 5s, retries: 5, start_period: 120s}
+
+  vision:
+    <<: *common
+    build: {context: ., target: app}
+    command: ["uvicorn", "vision.service:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+    environment: {VISION_BACKEND: ollama, STT_BACKEND: whisper, VISION_MODEL: "${VISION_MODEL:-qwen3.5:4b-mlx}", OLLAMA_URL: "http://host.docker.internal:11434"}
+    volumes: ["./models:/srv/models"]
+
+  web:
+    <<: *common
+    build: {context: ., target: app}
+    environment:
+      RASA_URL: http://assistant:5005/webhooks/rest/webhook
+      VISION_URL: http://vision:8000
+      UNIBOT_HTTPS: ${UNIBOT_HTTPS:-0}
+    ports: ["127.0.0.1:8501:8501"]
+    depends_on: {assistant: {condition: service_healthy}}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8501/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  embeddings:

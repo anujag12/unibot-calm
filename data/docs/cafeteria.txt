@@ -1,0 +1,6 @@
+Cafeteria - Nordhafen University
+Web page: https://nordhafen.example/cafeteria
+
+The cafeteria is in room A-201 and serves lunch Monday to Friday from 11:30 to 14:30.
+The menu repeats every four weeks and always includes a vegetarian and a vegan dish.
+Ask the staff about allergens before ordering.

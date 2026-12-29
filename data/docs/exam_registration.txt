@@ -1,0 +1,7 @@
+Registering for and withdrawing from exams - Nordhafen University
+Web page: https://nordhafen.example/exam-registration
+
+Register for winter semester exams between 4 and 15 January 2027.
+Without registration you cannot sit an exam, even if you attended the course.
+You may withdraw without giving a reason up to 7 days before the exam date.
+The Exam Office is in room A-110.

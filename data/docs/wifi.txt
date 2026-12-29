@@ -1,0 +1,6 @@
+Campus Wi-Fi - Nordhafen University
+Web page: https://nordhafen.example/wifi
+
+Connect to the network named NH-Campus and sign in with your university account.
+Guests can use NH-Guest, which is limited to web browsing.
+If the connection fails after a password change, forget the network and connect again.

@@ -1,0 +1,131 @@
+flows:
+  small_talk:
+    name: small talk
+    description: "ONLY when the whole message is social, with no question or request (if it also asks something, do not use this):  'hello', 'hi', 'hello and how are you', 'how are you', 'good morning', 'thanks', 'thank you', 'bye', 'who are you'."
+    steps:
+      - action: action_small_talk
+
+  help:
+    name: help
+    description: "Only when the student asks what the assistant can do or how to use it: 'what can you do', 'help'. Not for questions about the university."
+    steps:
+      - action: utter_help
+
+  office_hours:
+    name: office hours
+    description: "A professor's office hours, consultation times or availability, this week or a later week, including cancellations: 'when can I meet Prof X', 'is X around', 'X office hours'."
+    steps:
+      - id: ask_professor
+        collect: professor_name
+        description: "the professor's name exactly as the student gave it"
+      - collect: week
+        description: this, next or after_next; keep "this" unless the student names another week
+      - action: action_office_hours
+        next:
+          - if: slots.professor_status = "unresolved"
+            then: ask_professor
+          - else: END
+
+  find_place:
+    name: the room finder
+    description: Where a room, building, lab, desk, office, gym or campus service is located, including where to go for help such as the IT help desk, the print room, the exam office or the student office. Not opening hours or rules.
+    steps:
+      - collect: place_query
+        description: the room code or the name of the service the student wants to find
+      - action: action_find_place
+
+  cafeteria_menu:
+    name: the cafeteria menu
+    description: The cafeteria menu and dishes for today or another day. Not opening hours, not rules, and not where the cafeteria or mensa is (that is the room finder).
+    steps:
+      - collect: menu_day
+        description: today, tomorrow or a weekday name in lower case
+      - collect: diet
+        description: vegetarian or vegan only if the student asks for it, otherwise any
+      - action: action_menu
+
+  my_courses:
+    name: my courses
+    description: "The courses the student is enrolled in: 'my courses', 'my classes', 'what am I enrolled in', 'list my classes'."
+    steps:
+      - action: action_my_courses
+
+  my_exams:
+    name: my exams
+    description: "The student's own exam registrations: 'my exams', 'when is my exam', 'which exams am I registered for'. Not exam deadlines, how to register for exams, or the general exam rules."
+    steps:
+      - action: action_my_exams
+
+  my_loans:
+    name: my loans
+    description: "The student's own borrowed books and fees: 'my loans', 'which books do I have', 'do I owe library fees', 'are my books overdue'. Not the general library rules, not funding, scholarships or money for students."
+    steps:
+      - action: action_my_loans
+
+  my_tickets:
+    name: my repair tickets
+    description: "Repair tickets the student already reported: 'my tickets', 'status of my repair report'."
+    steps:
+      - action: action_my_tickets
+
+  report_broken_item:
+    name: your repair report
+    description: "The student says something is broken, damaged or not working, or wants to report it or raise a ticket, with or without a photo. Not for asking where to go for help."
+    steps:
+      - action: action_load_photo_suggestion
+      - id: ask_item
+        collect: broken_item
+        description: "only the broken object in one to three words, for example projector or chair; never 'something' or 'it'"
+        next: check_item
+      - id: check_item
+        action: action_check_item
+        next:
+          - if: slots.report_status = "item"
+            then: ask_item
+          - else: ask_damage
+      - id: ask_damage
+        collect: damage
+        description: "what is wrong with the object, copied from the student's own words; it may be in the same message as the object; leave empty if the student did not say"
+      - action: action_check_report
+        next:
+          - if: slots.report_status = "item"
+            then: ask_item
+          - if: slots.report_status = "damage"
+            then: ask_damage
+          - else: ask_room
+      - id: ask_room
+        collect: room_code
+        description: "only a room code or room name given as the answer, for example B-201 or Library; if the student does not know the room, use unknown"
+      - action: action_check_room
+        next:
+          - if: slots.room_status = "unknown"
+            then: ask_room
+          - else: confirm
+      - id: confirm
+        collect: ticket_confirmed
+        ask_before_filling: true
+        description: true only if the student agrees to send this report
+        next:
+          - if: slots.ticket_confirmed
+            then:
+              - action: action_create_ticket
+                next:
+                  - if: slots.report_status = "unconfirmed"
+                    then: confirm
+                  - else: END
+          - else:
+              - action: utter_ticket_cancelled
+                next: END
+
+  pattern_search:
+    description: Answer a question from the university pages.
+    name: pattern search
+    steps:
+      - action: action_trigger_search
+
+  pattern_completed:
+    description: Ends a finished request quietly, without asking whether there is anything else.
+    name: pattern completed
+    steps:
+      - noop: true
+        next: END

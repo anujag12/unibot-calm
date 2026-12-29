@@ -1,0 +1,8 @@
+Resitting a failed exam - Nordhafen University
+Web page: https://nordhafen.example/exam-resits
+
+A failed exam may be repeated twice, so there are three attempts in total.
+Exception: after three failed attempts, a student may apply to the examination committee for one
+additional attempt. The application must arrive within four weeks of the third result.
+This exception does not apply to the final thesis, which may be repeated only once.
+A passed exam cannot be repeated to improve the grade.

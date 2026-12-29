@@ -1,0 +1,19 @@
+action_endpoint:
+  actions_module: "actions"
+tracker_store:
+  type: SQL
+  dialect: sqlite
+  db: ${UNIBOT_CONVERSATION_DB}   # set by scripts/rasa.sh; read it with scripts/analyze_conversations.py
+model_groups:
+  - id: conversation_llm
+    models:
+      - provider: self-hosted
+        model: ${LOCAL_MODEL}
+        api_base: ${LOCAL_API_BASE}
+        temperature: 0.0
+        reasoning_effort: none   # qwen3.5 thinks for ~10 s otherwise
+        timeout: 90
+  - id: search_embeddings          # keep identical in both files
+    models:
+      - provider: huggingface_local
+        model: sentence-transformers/all-MiniLM-L6-v2

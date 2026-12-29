@@ -1,0 +1,7 @@
+Missing an exam because of illness - Nordhafen University
+Web page: https://nordhafen.example/exam-illness
+
+If you are ill on an exam day, send a medical certificate to the Exam Office within 3 days.
+The missed exam then does not count as an attempt.
+Without a certificate, a missed registered exam is graded 5.0.
+If you start an exam, you cannot later withdraw for an illness you already knew about.

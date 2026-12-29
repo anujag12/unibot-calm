@@ -1,0 +1,6 @@
+Student ID card - Nordhafen University
+Web page: https://nordhafen.example/student-card
+
+Your student card opens the library and is used to pay in the cafeteria.
+Report a lost card to the Student Office, room A-101, so that it can be blocked.
+A replacement card costs 15 EUR.

@@ -1,0 +1,6 @@
+Student counselling - Nordhafen University
+Web page: https://nordhafen.example/counselling
+
+The counselling service offers free and confidential talks about study stress and personal problems.
+It is in room A-012. Book by email or visit on Wednesday between 13:00 and 15:00.
+In an emergency, call the emergency number 112.

@@ -1,0 +1,6 @@
+Final thesis - Nordhafen University
+Web page: https://nordhafen.example/thesis
+
+Bachelor students may register a thesis after earning 150 credits.
+The writing time is 12 weeks for a bachelor thesis and 6 months for a master thesis.
+One extension of up to 4 weeks is possible if requested before the deadline with a reason.

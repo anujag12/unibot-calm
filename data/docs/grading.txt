@@ -1,0 +1,5 @@
+Grading scale and results - Nordhafen University
+Web page: https://nordhafen.example/grading
+
+Grades run from 1.0 (very good) to 5.0 (fail). The lowest passing grade is 4.0.
+Results are published within six weeks of the exam date.

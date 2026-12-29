@@ -1,0 +1,6 @@
+Academic integrity - Nordhafen University
+Web page: https://nordhafen.example/academic-integrity
+
+All submitted work must be your own. Sources, including text produced by AI tools, must be declared.
+A proven case of cheating gives a grade of 5.0 for that exam.
+Repeated or serious cases can lead to removal from the university.

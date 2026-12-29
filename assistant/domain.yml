@@ -1,0 +1,107 @@
+version: "3.1"
+slots:
+  # None of these holds the student's identity. Identity comes only from the login session.
+  professor_name:
+    type: text
+    mappings: [{type: from_llm}]
+  week:
+    type: categorical
+    values: [this, next, after_next]
+    initial_value: this
+    mappings: [{type: from_llm}]
+  professor_status:
+    type: text
+    mappings: [{type: controlled}]
+  place_query:
+    type: text
+    mappings: [{type: from_llm}]
+  menu_day:
+    type: text
+    initial_value: today
+    mappings: [{type: from_llm}]
+  diet:
+    type: categorical
+    values: [any, vegetarian, vegan]
+    initial_value: any
+    mappings: [{type: from_llm}]
+  broken_item:
+    type: text
+    mappings: [{type: from_llm}]
+  damage:
+    type: text
+    mappings: [{type: from_llm}]
+  room_code:
+    type: text
+    mappings: [{type: from_llm}]
+  room_label:
+    type: text
+    mappings: [{type: controlled}]
+  room_status:
+    type: text
+    mappings: [{type: controlled}]
+  report_status:
+    type: text
+    mappings: [{type: controlled}]
+  photo_details:
+    type: text
+    mappings: [{type: controlled}]
+  ticket_confirmed:
+    type: bool
+    mappings: [{type: from_llm}]
+responses:
+  utter_help:
+    - text: "I can show office hours, find rooms, show the menu, answer questions about university rules,
+        show your own exams, courses, loans and tickets, and report broken equipment."
+  utter_ask_professor_name:
+    - text: "Which professor? A full name helps."
+  utter_ask_week:
+    - text: "This week or next week?"
+  utter_ask_place_query:
+    - text: "Which room or service are you looking for?"
+  utter_ask_menu_day:
+    - text: "For which day?"
+  utter_ask_diet:
+    - text: "Any dietary preference: vegetarian or vegan?"
+  utter_ask_broken_item:
+    - text: "Which item is broken? For example a projector or a chair."
+  utter_ask_damage:
+    - text: "What is wrong with the {broken_item}? Describe it in a few words."
+  utter_ask_room_code:
+    - text: "Which room is it in? A code like B-201 or a name like Library works. The repair team needs it to find the item."
+  utter_ask_ticket_confirmed:
+    - text: "Shall I report this: {broken_item}, {damage}, in room {room_label}?"
+      buttons:
+        - title: "Yes, report it"
+          payload: "/SetSlots(ticket_confirmed=true)"
+        - title: "No"
+          payload: "/SetSlots(ticket_confirmed=false)"
+  utter_ticket_cancelled:
+    - text: "Okay, nothing was reported."
+  utter_corrected_previous_input:
+    - text: "Got it."
+  utter_flow_cancelled_rasa:
+    - text: "Okay, I stopped {{ context.canceled_name }}."
+      metadata:
+        template: jinja
+  utter_ask_continue_interrupted_flow_confirmation:
+    - text: "Would you like to go back to {{ context.interrupted_flow_options }}?"
+      metadata:
+        template: jinja
+  utter_clarification_options_rasa:
+    - text: "Sorry, I am not sure what you mean. Could you say it another way? I can help with office hours, rooms, the menu, university rules, your own records and repairs."
+  utter_no_relevant_answer_found:
+    - text: "I don't know. I could not find that in the university pages."
+actions:
+  - action_small_talk
+  - action_office_hours
+  - action_find_place
+  - action_menu
+  - action_my_courses
+  - action_my_exams
+  - action_my_loans
+  - action_my_tickets
+  - action_load_photo_suggestion
+  - action_check_item
+  - action_check_report
+  - action_check_room
+  - action_create_ticket

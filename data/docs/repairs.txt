@@ -1,0 +1,7 @@
+Reporting broken equipment - Nordhafen University
+Web page: https://nordhafen.example/repairs
+
+Report broken furniture, projectors, lights, doors or computers to the facility team.
+Give the room number, the item and what is wrong. You receive a ticket number.
+For an immediate danger, such as exposed wires, water near electricity or a blocked fire exit,
+do not wait for a ticket: call campus security on extension 1100.

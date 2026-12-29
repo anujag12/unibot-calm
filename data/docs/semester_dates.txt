@@ -1,0 +1,6 @@
+Semester dates - Nordhafen University
+Web page: https://nordhafen.example/semester-dates
+
+Winter semester 2026/27: lectures from 12 October 2026 to 5 February 2027.
+Summer semester 2027: lectures from 12 April to 23 July 2027.
+There are no lectures from 21 December 2026 to 1 January 2027.

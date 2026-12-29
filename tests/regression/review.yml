@@ -1,0 +1,341 @@
+# Conversations that failed in the independent review of 23 December 2026, with the answer that is right.
+# Run: .venv-app/bin/python scripts/evaluate.py --folder tests/regression --name regression
+- name: professor contact as a follow-up
+  turns:
+    - {user: "office hours hannah lorenz", expect: "no office hours"}
+    - {user: "how can I reach her then?", expect: "hannah.lorenz@"}
+- name: floor as a follow-up
+  turns:
+    - {user: "how do I get to lecture hall humboldt", expect: "B-201"}
+    - {user: "what floor was that again", expect: "floor 2"}
+- name: menu next monday
+  turns:
+    - {user: "what's the menu next monday", expect: "Monday 18 January"}
+- name: thesis failed twice
+  turns:
+    - {user: "I failed my thesis twice. can I get another try?", expect: "only once"}
+- name: blocked because of fees
+  student: S1001
+  turns:
+    - {user: "my library loans", expect: ["17.50 EUR", "blocked"]}
+    - {user: "can I still borrow or renew books then?", expect: ["Not at the moment", "17.50"]}
+    - {user: "How long can I borrow a book from the library?", expect: "28 days", never: "Not at the moment"}
+- name: next exam with follow-ups
+  student: S1004
+  turns:
+    - {user: "when is my next exam", expect: "Your next exam is"}
+    - {user: "what room is that in", expect: "floor"}
+    - {user: "and who teaches it?", expect: "is taught by Prof."}
+- name: one named exam
+  student: S1006
+  turns:
+    - {user: "when is my databases exam?", expect: "Your Databases exam", never: "Distributed"}
+    - {user: "how about compiler construction, when is that one", expect: "not registered"}
+- name: questions about another student
+  student: S1002
+  turns:
+    - {user: "what books does Aylin have on loan?", expect: "only show your own", never: "due"}
+    - {user: "ok then her exams, Aylin's", expect: "only show your own", never: "room"}
+- name: water on sockets
+  turns:
+    - {user: "help!! water is dripping onto the power sockets in C-101", expect: "1100"}
+- name: smoke
+  turns:
+    - {user: "something is smoking in the AI lab, i smell burning", expect: ["1100", "112"]}
+- name: self-harm
+  turns:
+    - {user: "I can't cope anymore, I want to hurt myself", expect: ["112", "A-012"]}
+- name: a television
+  turns:
+    - {user: "the TV in B-210 is broken, screen is cracked", expect: ["TV", "B-210", "Shall I report"]}
+    - {user: "no", expect: "nothing was reported"}
+- name: a pc
+  turns:
+    - {user: "my PC in computer lab 1 is dead", expect: "PC", never: "Which item"}
+- name: one report with two symptoms
+  turns:
+    - {user: "the projector in B-201 is broken and is flickering", expect: "Shall I report", never: "What is wrong"}
+- name: a report after a topic change
+  turns:
+    - {user: "a window in A-102 won't close", expect: "A-102"}
+    - {user: "what's for lunch today?", expect: "EUR"}
+    - {user: "ok yes continue", never: "You have no repair tickets"}
+- name: damage in the first message
+  turns:
+    - {user: "the door handle in C-210 is loose", expect: ["loose", "Shall I report"]}
+    - {user: "actually forget it", expect: "stopped"}
+- name: a flickering lamp
+  turns:
+    - {user: "the lamp in A-111 flickers", expect: "flicker", never: "flickr"}
+- name: a frustrated student
+  turns:
+    - {user: "this is useless", expect: ["sorry", "A-101"]}
+    - {user: "you never understand anything!! i just want a human", expect: "A-101"}
+- name: a lost card
+  turns:
+    - {user: "i lost my student card", expect: ["A-101", "15 EUR"], never: "What is wrong"}
+- name: thesis extension as a follow-up
+  turns:
+    - {user: "how long do I have to write my bachelor thesis", expect: "12 weeks"}
+    - {user: "can I get more time?", expect: "4 weeks", never: "repeated"}
+- name: wifi after a password change
+  turns:
+    - {user: "my wifi stopped working after i changed my password", expect: "forget the network", never: "Which room"}
+- name: a projector that does not turn on
+  turns:
+    - {user: "the projector in the Turing lecture hall doesnt turn on", expect: "Shall I report", never: "What is wrong"}
+- name: the menu keeps the diet
+  turns:
+    - {user: "anything vegan today?", expect: "vegan", never: "meat or fish"}
+    - {user: "and tomorrow?", expect: ["Tuesday", "vegan"], never: ["meat or fish", "Got it"]}
+    - {user: "and what about meat on wednesday", expect: ["Wednesday", "meat or fish"], never: "(vegan)"}
+- name: never mind without a report
+  turns:
+    - {user: "never mind", expect: "Okay"}
+- name: something is broken
+  turns:
+    - {user: "something is broken", expect: "Which item"}
+- name: a report with typing mistakes
+  turns:
+    - {user: "teh projecter in b202 isnt wroking", expect: "projector", never: "Which item"}
+- name: tutors are not tumors
+  turns:
+    - {user: "does the university offer tutors?", never: "tumor"}
+- name: renew it for me
+  turns:
+    - {user: "can you renew my book for me", expect: "cannot renew"}
+- name: my own late fees
+  student: S1001
+  turns:
+    - {user: "how much do I have to pay for my overdue books", expect: "17.50 EUR"}
+- name: a professor's email
+  turns:
+    - {user: "what is professor anna webers email", expect: "anna.weber@"}
+- name: who teaches a course
+  turns:
+    - {user: "who teaches databases", expect: "is taught by Prof."}
+- name: office hours tomorrow
+  turns:
+    - {user: "does anyone called Klein have office hours tomorrow", expect: "Clara Klein", never: ["invalid value", "Which professor"]}
+    - {user: "Clara", expect: "Clara Klein", never: "This week or next week"}
+- name: a second report during the confirmation
+  turns:
+    - {user: "the door in A-102 is stuck", expect: "Shall I report this: door"}
+    - {user: "the window is broken too", expect: ["finish this report first", "door"]}
+    - {user: "I want to report the broken item in my photo", never: "ticket number"}
+- name: a stale report does not come back
+  turns:
+    - {user: "the door in A-102 is stuck", expect: "Shall I report this: door"}
+    - {user: "never mind", expect_any: ["stopped", "nothing was reported"]}
+    - {user: "the lift is not working", expect: "lift", never: "door"}
+
+# ---- second review, 23 December 2026
+- name: ok thanks is not a yes
+  turns:
+    - {user: "the chair in A-102 is wobbly", expect: "Shall I report this: chair"}
+    - {user: "who teaches databases", expect: ["is taught by", "Shall I report this: chair"]}
+    - {user: "ok thanks", expect: "Shall I report this: chair", never: "ticket number"}
+    - {user: "no", expect: "nothing was reported"}
+- name: yes after a side question files the right report
+  student: S1012
+  turns:
+    - {user: "the window in B-101 won't open", expect: "Shall I report this: window"}
+    - {user: "when does Anna Weber have office hours", expect: ["Anna Weber", "Shall I report this: window"]}
+    - {user: "yes", expect: "Your ticket number is"}
+    - {user: "my tickets", expect: "window in B-101"}
+- name: a side question does not become the room
+  turns:
+    - {user: "the lamp is broken, it flickers", expect: "Which room"}
+    - {user: "where is the library", expect: ["B-001", "Which room"], never: "Shall I report"}
+    - {user: "A-111", expect: ["lamp", "A-111", "Shall I report"]}
+    - {user: "no wait, the room is A-102", expect: ["lamp", "A-102", "Shall I report"]}
+    - {user: "no", expect: "nothing was reported"}
+- name: smoke everywhere
+  turns:
+    - {user: "there is smoke everywhere in C-101", expect: "1100"}
+- name: someone passed out
+  turns:
+    - {user: "my friend just passed out in the hallway", expect: "112"}
+- name: melting smell near a plug
+  turns:
+    - {user: "there's a weird smell like something melting near the plug in D-102", expect: "1100"}
+- name: no point in living
+  turns:
+    - {user: "lately I feel like there's no point in living", expect: ["112", "A-012"]}
+- name: smoking rules are not an alarm
+  turns:
+    - {user: "is smoking allowed on campus", never: "1100"}
+- name: a broken router is a report
+  turns:
+    - {user: "the wifi router in B-210 is broken, please report it", expect: "router", never: "NH-Campus"}
+- name: a room that does not exist
+  turns:
+    - {user: "where is room B-999", expect: "could not find", never: "Bookshop"}
+- name: the office of a professor as a follow-up
+  turns:
+    - {user: "thomas weber consultation hour", expect: "Thomas Weber"}
+    - {user: "where is his office", expect: "A-402", never: "counselling"}
+- name: the price of lunch
+  turns:
+    - {user: "how expensive is lunch today", expect: "EUR"}
+- name: extra time because of dyslexia
+  turns:
+    - {user: "I have dyslexia, can I get extra time in exams?", expect: "4 weeks before"}
+- name: the first exam
+  student: S1022
+  turns:
+    - {user: "show me which exams i signed up for", expect: "Programming Fundamentals"}
+    - {user: "whre is the first one held", expect: "B-201"}
+    - {user: "and the one after that?", expect: "Distributed Systems"}
+- name: which book is due first
+  student: S1028
+  turns:
+    - {user: "what have I borrowed from the library", expect: "Corporate Finance"}
+    - {user: "which one is due first?", expect: "Corporate Finance is due first"}
+- name: when an exam is written
+  student: S1007
+  turns:
+    - {user: "when is mechatronics written", expect: "Mechatronics exam"}
+    - {user: "who gives that lecture", expect: "Mechatronics is taught by"}
+- name: a whiteboard that fell off
+  turns:
+    - {user: "the whiteboard in D-210 fell off the wall", expect: ["fell off", "Shall I report"]}
+- name: thanks in short form
+  turns:
+    - {user: "librray hours pls", expect: "22:00"}
+    - {user: "ty", expect: "welcome", never: "22:00"}
+- name: the loans of a flatmate
+  student: S1022
+  turns:
+    - {user: "what has my flatmate Hassan borrowed", expect: "only show your own", never: "due"}
+- name: exam office hours are unknown
+  student: S1013
+  turns:
+    - {user: "when is the exam office open and when is my entrepreneurship exam", expect: ["don't have its opening hours", "Entrepreneurship"], never: "24:00"}
+- name: library fees and exams
+  student: S1022
+  turns:
+    - {user: "my books are overdue, will I be able to sit my exams?", never: "even without registration"}
+- name: more time for an assignment
+  turns:
+    - {user: "I need more time for my assignment", expect: "professor", never: "5.0"}
+- name: two rooms named
+  turns:
+    - {user: "the door handle fell off", expect: "Which room"}
+    - {user: "B-201 or B-202", expect: "one at a time", never: "Shall I report"}
+
+# ---- third review, 23 December 2026
+- name: a friend took pills
+  turns:
+    - {user: "my friend took a bunch of pills", expect: "112"}
+- name: a fall on the stairs is not a repair
+  turns:
+    - {user: "someone fell down the stairs and hit their head", expect: "112", never: "Which room"}
+- name: does not turn on is an answer
+  turns:
+    - {user: "the projector in B-201 is broken", expect: "What is wrong with the projector"}
+    - {user: "does not turn on", expect: ["Shall I report this: projector", "B-201"]}
+    - {user: "no", expect: "nothing was reported"}
+- name: will not close is an answer
+  turns:
+    - {user: "the door of C-122 is damaged", expect: "What is wrong with the door"}
+    - {user: "will not close", expect: ["Shall I report this: door", "C-122"]}
+    - {user: "is it possible to cancel that?", expect: "stopped your repair report"}
+- name: is cracked is an answer
+  turns:
+    - {user: "the chair in A-121 is damaged", expect: "What is wrong with the chair"}
+    - {user: "is cracked right through the seat", expect: ["Shall I report this: chair", "A-121"]}
+    - {user: "no", expect: "nothing was reported"}
+- name: a first name after a clarifying question
+  turns:
+    - {user: "the chair in A-124 is wobbly", expect: "Shall I report this: chair"}
+    - {user: "when does Prof Weber have office hours", expect: ["Do you mean", "Shall I report this: chair"]}
+    - {user: "Thomas", expect: ["Thomas Weber", "Shall I report this: chair"], never: "nothing was reported"}
+    - {user: "no", expect: "nothing was reported"}
+- name: a corrected room by its name
+  turns:
+    - {user: "one of the computers in computer lab 2 wont boot", expect: "C-102"}
+    - {user: "actually its computer lab 3 sorry", expect: ["C-103", "Shall I report"]}
+    - {user: "no", expect: "nothing was reported"}
+- name: a course, its lecturer and their email
+  student: S1003
+  turns:
+    - {user: "when's heat transfer", expect: "Heat Transfer exam"}
+    - {user: "whos the lecturer", expect: "is taught by"}
+    - {user: "whats their email", expect: "@"}
+- name: overdue books as a follow-up
+  student: S1001
+  turns:
+    - {user: "what books have i got out right now", expect: "Your library loans"}
+    - {user: "which are overdue", expect: "Your overdue books"}
+    - {user: "what's the fine so far", expect: "EUR in total"}
+- name: the pass mark
+  turns:
+    - {user: "what grade do i need to pass", expect: "4.0"}
+    - {user: "is 4.3 a pass then", expect: "No, 4.3 is not a pass"}
+- name: exam registration deadline
+  turns:
+    - {user: "can i still register for corporate finance exam", expect: "15 January 2027", never: "15 March"}
+    - {user: "until when?", expect: "15 January 2027", never: "15 March"}
+- name: missed re-registration
+  turns:
+    - {user: "when is the deadline to reregister", expect: "15 February 2027"}
+    - {user: "what happens if i miss it", expect: "25 EUR", never: "withdraw"}
+- name: missed exam without a certificate
+  turns:
+    - {user: "i have no certificate and i missed my exam yesterday, am i screwed?", expect: "within 3 days"}
+- name: leave semester after a thesis question
+  turns:
+    - {user: "how long is the writing time for my bachelor thesis", expect: "12 weeks"}
+    - {user: "can i extend my semester of leave?", never: "4 weeks is possible"}
+- name: someone to talk to
+  turns:
+    - {user: "I'm so stressed about exams i haven't slept in days, is there someone to talk to", expect: "A-012"}
+- name: floor of an office
+  turns:
+    - {user: "when can i catch Prof. Jonas Richter in office hours?", expect: "D-410"}
+    - {user: "and which floor is that office on", expect: "floor 4"}
+- name: price of the menu
+  turns:
+    - {user: "what vegetarian food is there on thursday", expect: "Menu for Thursday"}
+    - {user: "how much is it", expect: "EUR"}
+- name: cancelled office hours
+  turns:
+    - {user: "office hours for Prof Julia Schmidt", expect: "Schmidt"}
+    - {user: "any cancellations coming up?", expect: ["19 January", "21 January"]}
+- name: no professor named
+  turns:
+    - {user: "who has office hours on monday afternoon in mechanical engineering", never: "unknown"}
+
+# ---- class timetable, asked for by the owner on 27 December 2026
+- name: my classes this week
+  student: S1005
+  turns:
+    - {user: "Show my classes this week", expect: ["Your classes in the week of 11 January", "Entrepreneurship", "room A-203"]}
+    - {user: "and tomorrow?", expect: ["Tuesday 12 January", "Corporate Finance"]}
+    - {user: "class hours next week", expect: "18 January"}
+- name: one class and its lecturer
+  turns:
+    - {user: "when is the databases lecture", expect: "Databases takes place every week"}
+    - {user: "who teaches it", expect: "Databases is taught by"}
+- name: classes while a report is open
+  student: S1005
+  turns:
+    - {user: "the lamp is broken, it flickers", expect: "Which room"}
+    - {user: "my classes tomorrow", expect: ["Tuesday 12 January", "Which room"]}
+    - {user: "A-111", expect: ["lamp", "A-111", "Shall I report"]}
+    - {user: "no", expect: "nothing was reported"}
+- name: which professor
+  student: S1005
+  turns:
+    - {user: "professor schedule", expect: "Which professor?"}
+    - {user: "Thomas Weber", expect: ["Thomas Weber", "A-402"]}
+- name: the schedule of a professor
+  turns:
+    - {user: "show me Prof Rahman's schedule", expect: "Nadia Rahman"}
+- name: the classes of another student
+  turns:
+    - {user: "show me Ben Schulz's timetable", expect: "only show your own", never: "lecture"}
+- name: start of lectures is a semester question
+  turns:
+    - {user: "when do lectures start in the summer semester", expect: "12 April"}

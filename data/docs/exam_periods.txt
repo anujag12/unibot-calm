@@ -1,0 +1,6 @@
+Exam periods - Nordhafen University
+Web page: https://nordhafen.example/exam-periods
+
+Winter semester 2026/27 exams take place from 8 to 26 February 2027.
+Summer semester 2027 exams take place from 26 July to 13 August 2027.
+The date and room of each exam are shown in your exam registration.

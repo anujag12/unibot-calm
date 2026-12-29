@@ -1,0 +1,6 @@
+Support for disabled and chronically ill students - Nordhafen University
+Web page: https://nordhafen.example/disadvantage-compensation
+
+Students with a disability or long-term illness can apply for changes to exam conditions,
+such as extra time or a separate room.
+Apply to the examination committee with supporting evidence at least 4 weeks before the exam.
